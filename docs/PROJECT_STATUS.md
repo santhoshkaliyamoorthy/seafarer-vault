@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 10 Dec 2026 (end of Phase 7). Status scale: Not started · In progress · Implemented · Tested · Verified · Blocked · Ready for release. "Tested" means automated tests ran and passed here. Device testing is tracked separately.
+Updated: 10 Dec 2026 (end of Phase 8). Status scale: Not started · In progress · Implemented · Tested · Verified · Blocked · Ready for release. "Tested" means automated tests ran and passed here. Device testing is tracked separately.
 
 ## Audit of the existing prototype (v0.1.0, commit 74aa472)
 | Area | What exists | Reuse? |
@@ -33,7 +33,7 @@ Updated: 10 Dec 2026 (end of Phase 7). Status scale: Not started · In progress 
 | 15 | Renewal planner (backward scheduling from due dates, editable lead times and buffer, visa→passport dependency, critical path, late flags, tasks during the contract) | 7 | Tested (logic); screen not yet run on a device |
 | 16 | Joining readiness (valid through contract end; ready / expires on board / expired / missing; editable list) | 7 | Tested (logic); screen not yet run on a device |
 | 17 | Local expiry reminders (expo-notifications, opt-in, no numbers on lock screen, capped at 60) and .ics export (RFC 5545) | 7 | Schedule and .ics tested; notification delivery needs a device test |
-| 18 | Joining-pack PDF | 8 | Not started |
+| 18 | Joining-pack PDF: choose and order documents (pre-selected from the joining list), cover, index with page numbers, footer, optional watermark, hide numbers on cover/index, size presets with a large-file warning, share after confirmation, temp file deleted | 8 | PDF builder and assembly tested (pdf-lib in Node); image resizing and sharing need a device test |
 | 19 | SQLCipher, biometrics, PIN, auto-lock, privacy screen | 9 | Not started |
 | 20 | Encrypted backup, restore, export, full delete | 9 | Not started |
 | 21 | Subscriptions (RevenueCat) and paywall | 9 | Not started; account creation needs approval |

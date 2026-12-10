@@ -107,6 +107,7 @@ export default function HomeScreen() {
           <View style={{ gap: spacing.sm }}>
             <Button kind="secondary" label="Check eligibility" onPress={() => router.navigate('/career')} />
             <Button kind="secondary" label="Plan renewals and joining" onPress={() => router.push('/planner')} />
+            <Button kind="secondary" label="Build joining pack (PDF)" onPress={() => router.push('/pack')} />
             <Button kind="secondary" label="Add certificate" onPress={() => router.push('/document/new')} />
             <Button kind="secondary" label="Add sea service" onPress={() => router.push('/service/new')} />
           </View>

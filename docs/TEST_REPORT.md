@@ -2,6 +2,16 @@
 
 Only results that were actually executed are recorded here.
 
+## Run 2026-12-10 (Phase 8, branch develop)
+| Suite | Total | Passed | Failed | Skipped |
+|---|---|---|---|---|
+| src/domain (… plus **joining-pack PDF builder**: page layout and numbering, hidden numbers absent from the file's decompressed content, broken PDF handling, multi-page index, non-Latin text) | 153 | 153 | 0 | 0 |
+| src/data | 25 | 25 | 0 | 0 |
+| src/services (… plus **pack assembly from encrypted attachments**) | 38 | 38 | 0 | 0 |
+| **Total** | **216** | **216** | **0** | **0** |
+
+`tsc --noEmit` clean; Android JS bundle built. Not run: image resizing (expo-image-manipulator) and sharing on a device.
+
 ## Run 2026-12-10 (Phase 7, branch develop)
 | Suite | Total | Passed | Failed | Skipped |
 |---|---|---|---|---|

@@ -22,7 +22,8 @@ Draft for review under India's DPDP Act 2023 and Rules 2025, the GDPR (for EU us
 | `react-native-document-scanner-plugin` 2.0.4 (VisionKit on iOS, ML Kit Document Scanner on Android) | Images stay on the device; Android scanner runs in Google Play services with the same ML Kit diagnostics | MIT (checked on npm) | Scanned images are deleted from the app cache after review |
 | expo-notifications (local only) | None. No push token is requested; reminders are scheduled on the device. Text contains document names and dates, never numbers. | MIT | Android adds POST_NOTIFICATIONS and RECEIVE_BOOT_COMPLETED |
 | `react-native-purchases` (RevenueCat) | App user ID, purchases, device/OS info | MIT | Processor; a DPA is needed |
-| pdf-lib | None | MIT | |
+| pdf-lib 1.17 | None (runs on the device) | MIT | Joining-pack PDF |
+| expo-image-manipulator | None | MIT | Resizes images for the joining pack |
 
 ## Data subject rights (in-app)
 Export of all data, complete local deletion (DB, files, keys, notifications), and correction through editing. There is no server copy, apart from RevenueCat purchase records.

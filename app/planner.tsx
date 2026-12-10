@@ -1,5 +1,5 @@
 import { File, Paths } from 'expo-file-system';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useMemo, useState } from 'react';
@@ -99,6 +99,8 @@ export default function Planner() {
             <Text muted>Enter a future joining date to check which documents will be valid for the whole contract.</Text>
           </Card>
         )}
+
+        {view.readiness ? <Button kind="secondary" label="Build joining pack (PDF)" onPress={() => router.push('/pack')} /> : null}
 
         <Card title="Renewal plan" right={view.tasks.length ? <Badge label={`${view.tasks.length}`} tone="info" /> : undefined}>
           {view.tasks.length === 0 ? <Text muted>Nothing is due in the next 12 months.</Text> : null}

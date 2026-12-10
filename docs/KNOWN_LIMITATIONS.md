@@ -12,6 +12,7 @@
 - **OCR is Latin script only** (English CDCs). Dates are read day-first (Indian format); US month-first dates are not supported.
 - **Rollback of a failed scan save** removes the contract, evidence document and files, but a newly created vessel record may remain (harmless; reused next time).
 - **Renewal lead times** are planning assumptions (e.g. passport 45 days, medical 14), not official processing times. They can be changed in settings storage but there is no editor screen yet. Reminders beyond the first 60 are scheduled on a later launch.
+- **Joining-pack redaction** hides numbers on the cover and index only. It does not black out numbers inside document images; true image redaction is not implemented. Generated text uses standard PDF fonts, so non-Latin names show as "?".
 - **Dates are typed** (YYYY-MM-DD) in v1 forms; a native date picker is planned.
 - **Per-document deletion** removes the encrypted file. Flash storage cannot guarantee physical erasure, but the content is unreadable without the key. "Delete all data" also destroys the key (crypto-shredding).
 - **Device keys don't move to a new phone** (`ThisDeviceOnly`). Moving phones needs an encrypted backup (Phase 9).

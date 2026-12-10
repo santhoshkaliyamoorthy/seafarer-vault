@@ -1,6 +1,12 @@
 # Changelog
 
 ## [Unreleased], develop branch
+### Phase 8 (10 Dec 2026)
+- Joining pack (from Home and the planner): pick and reorder documents, starting from your joining list. Builds one PDF on the phone with a cover, an index (document, number or "Hidden", valid until, first page), each document's front, back, pages and PDFs, a page footer, and an optional diagonal watermark.
+- Images are resized and compressed (Email: 1600 px, or High quality: 2400 px); HEIC is converted to JPEG. Large files get a warning.
+- Protected or broken PDFs are skipped with a warning. Non-Latin text is replaced in the generated pages (standard PDF fonts).
+- Sharing asks for confirmation, and the plaintext PDF and image copies are deleted afterwards (and the cache is wiped when the app goes to the background).
+
 ### Phase 7 (10 Dec 2026)
 - Renewals and joining screen (from Home and Settings): joining date and contract length, readiness checklist valid to the end of the contract, and a renewal plan with start-by dates, critical path and "start now" flags.
 - Lead times and the buffer are planning assumptions, shown as such and stored as settings. Lifetime and no-expiry documents never get a renewal task.
