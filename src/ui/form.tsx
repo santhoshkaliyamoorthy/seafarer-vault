@@ -12,6 +12,7 @@ export function Field({ label, hint, ...input }: TextInputProps & { label: strin
       <Text style={{ fontWeight: '600' }}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
+        testID={label}
         accessibilityHint={hint}
         placeholderTextColor={colors.textMuted}
         maxFontSizeMultiplier={2}

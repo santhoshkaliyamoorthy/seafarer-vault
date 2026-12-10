@@ -23,6 +23,8 @@ function load<T>(get: () => T): T {
 
 export const nativeScanner: DocumentScanner = {
   async scan(maxPages) {
+    // Lazy require: the native module is missing in Expo Go, and a static import would crash at startup.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const scanner = load<ScannerModule>(() => require('react-native-document-scanner-plugin').default);
     const res = await scanner.scanDocument({ maxNumDocuments: maxPages, croppedImageQuality: 90 });
     if (res.status !== 'success' || !res.scannedImages?.length) return null;
@@ -32,6 +34,7 @@ export const nativeScanner: DocumentScanner = {
 
 export const nativeRecognizer: TextRecognizer = {
   async recognize(uri) {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const ocr = load<OcrModule>(() => require('@react-native-ml-kit/text-recognition').default);
     const r = await ocr.recognize(uri);
     return r?.text ?? '';

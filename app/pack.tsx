@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 
 import { useAppData } from '@/src/data/useAppData';
@@ -22,8 +22,8 @@ function JoiningPackInner() {
   const db = useSQLiteContext();
   const { colors } = useTheme();
   const { data, loading } = useAppData();
-  const [order, setOrder] = useState<string[] | null>(null);
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [orderState, setOrder] = useState<string[] | null>(null);
+  const [selectedState, setSelected] = useState<Set<string> | null>(null);
   const [watermark, setWatermark] = useState('');
   const [hideNumbers, setHideNumbers] = useState<'yes' | 'no'>('no');
   const [target, setTarget] = useState<SizeTarget>('EMAIL');
@@ -31,23 +31,23 @@ function JoiningPackInner() {
   const [result, setResult] = useState<PackResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Start with the documents usually asked for when joining, in that order.
-  useEffect(() => {
-    if (loading || order) return;
+  // Start with the documents usually asked for when joining, in that order, until the user changes it.
+  const defaults = useMemo(() => {
     const list = data.settings.joiningList ?? joiningListFor(data.profile?.department ?? null);
     const docs = data.documents.filter((d) => d.status === 'ACTIVE');
     const rank = (c: string) => (list.indexOf(c) === -1 ? 999 : list.indexOf(c));
     const sorted = [...docs].sort((a, b) => rank(a.category_code) - rank(b.category_code) || a.name.localeCompare(b.name));
-    setOrder(sorted.map((d) => d.id));
-    setSelected(new Set(sorted.filter((d) => list.includes(d.category_code)).map((d) => d.id)));
-  }, [loading, data, order]);
+    return { order: sorted.map((d) => d.id), selected: new Set(sorted.filter((d) => list.includes(d.category_code)).map((d) => d.id)) };
+  }, [data]);
+  const order = orderState ?? defaults.order;
+  const selected = selectedState ?? defaults.selected;
 
   const byId = useMemo(() => new Map(data.documents.map((d) => [d.id, d])), [data.documents]);
-  const chosen = (order ?? []).filter((id) => selected.has(id));
+  const chosen = order.filter((id) => selected.has(id));
 
   function move(id: string, dir: -1 | 1) {
-    setOrder((o) => {
-      if (!o) return o;
+    setOrder((prev) => {
+      const o = prev ?? defaults.order;
       const i = o.indexOf(id);
       const j = i + dir;
       if (j < 0 || j >= o.length) return o;
@@ -91,7 +91,7 @@ function JoiningPackInner() {
     );
   }
 
-  if (loading || !order) return <Skeleton />;
+  if (loading) return <Skeleton />;
 
   return (
     <Screen>
@@ -110,7 +110,7 @@ function JoiningPackInner() {
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: on }}
                   onPress={() => {
-                    setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+                    setSelected((s) => { const n = new Set(s ?? defaults.selected); if (n.has(id)) n.delete(id); else n.add(id); return n; });
                     setResult(null);
                   }}>
                   <Text style={{ width: 24, fontWeight: '800', color: on ? colors.ok : colors.textMuted }}>{on ? '☑' : '☐'}</Text>

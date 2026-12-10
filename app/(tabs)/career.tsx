@@ -67,7 +67,7 @@ export default function CareerScreen() {
       <ScrollView contentContainerStyle={styles.scroll}>
         <Card>
           <Text muted variant="caption">
-            Advisory only. Results are based on the MS (STCW for Seafarers) Rules 2014 as recorded in the app's rule register, and must be
+            Advisory only. Results are based on the MS (STCW for Seafarers) Rules 2014 as recorded in the app’s rule register, and must be
             confirmed by your issuing administration (MMD). Not approved by or affiliated with DG Shipping or IMO.
           </Text>
         </Card>

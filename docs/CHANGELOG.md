@@ -1,6 +1,13 @@
 # Changelog
 
 ## [Unreleased], develop branch
+### Phase 10 (10 Dec 2026)
+- ESLint (eslint-config-expo) set up and clean; `npm run lint`. Fixed: state set inside an effect on the joining-pack screen, unescaped apostrophes, an unused import, and a namespace import the linter could not resolve.
+- Performance tests with budgets on synthetic data larger than a real career (300 contracts, 1000–2000 documents, 40-document pack).
+- Static accessibility tests: every pressable has a role, every text field a label, every image a label.
+- The whole suite was run under UTC, Pacific/Kiritimati (UTC+14), America/Los_Angeles and Asia/Kolkata.
+- Maestro end-to-end flows (onboarding, add document, add contract, backup passphrase) in `.maestro/`; text fields now carry a testID equal to their label.
+
 ### Phase 9 (10 Dec 2026)
 - Database encryption with SQLCipher (expo-sqlite `useSQLCipher`). The 256-bit key is random and kept in the Keychain/Keystore; `PRAGMA cipher_version` is checked and shown in Security. A database from an earlier unencrypted build is converted with `sqlcipher_export` on first launch.
 - App lock: PIN (4–8 digits, weak PINs refused, scrypt hash in secure storage, back-off after 5 wrong tries) plus Face ID / fingerprint; locks at launch and after 0, 1 or 5 minutes in the background.

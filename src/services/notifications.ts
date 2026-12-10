@@ -4,6 +4,7 @@
  * the OS may delay or drop scheduled notifications.
  */
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { REMINDER_HOUR, type Reminder } from '@/src/domain/planning/reminders';
@@ -16,7 +17,7 @@ Notifications.setNotificationHandler({
 
 export async function ensurePermission(): Promise<boolean> {
   if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync(CHANNEL, { name: 'Expiry reminders', importance: Notifications.AndroidImportance.DEFAULT });
+    await Notifications.setNotificationChannelAsync(CHANNEL, { name: 'Expiry reminders', importance: AndroidImportance.DEFAULT });
   }
   const cur = await Notifications.getPermissionsAsync();
   if (cur.granted) return true;

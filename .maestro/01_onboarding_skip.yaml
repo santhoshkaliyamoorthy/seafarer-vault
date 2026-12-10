@@ -1,0 +1,8 @@
+# Fresh install: skip onboarding, land on Home. Synthetic data only.
+appId: com.claxeaiq.seafarervault
+---
+- launchApp:
+    clearState: true
+- tapOn: "Skip setup, I'll do it later"
+- assertVisible: "Home"
+- assertVisible: "Add certificate"

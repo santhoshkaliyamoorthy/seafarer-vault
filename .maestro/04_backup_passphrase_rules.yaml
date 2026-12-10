@@ -1,0 +1,17 @@
+# Backup refuses a short passphrase.
+appId: com.claxeaiq.seafarervault
+---
+- launchApp:
+    clearState: true
+- tapOn: "Skip setup, I'll do it later"
+- tapOn: "Settings"
+- tapOn: "Security and backup"
+- tapOn:
+    id: "Passphrase (10 characters or more)"
+- inputText: "short"
+- tapOn:
+    id: "Repeat passphrase"
+- inputText: "short"
+- hideKeyboard
+- tapOn: "Create backup"
+- assertVisible: "Use at least 10 characters."

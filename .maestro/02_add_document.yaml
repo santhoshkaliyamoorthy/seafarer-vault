@@ -1,0 +1,20 @@
+# Add a passport with an expiry date and find it in the Vault.
+appId: com.claxeaiq.seafarervault
+---
+- launchApp:
+    clearState: true
+- tapOn: "Skip setup, I'll do it later"
+- tapOn: "Vault"
+- tapOn: "Add document"
+- tapOn: "Passport"
+- tapOn:
+    id: "Certificate number"
+- inputText: "TEST-P-0001"
+- tapOn:
+    id: "Expiry date"
+- inputText: "2031-05-31"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Save document"
+- tapOn: "Save document"
+- assertVisible: "Passport"

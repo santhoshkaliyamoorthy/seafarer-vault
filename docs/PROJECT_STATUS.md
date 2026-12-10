@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 10 Dec 2026 (end of Phase 9). Status scale: Not started · In progress · Implemented · Tested · Verified · Blocked · Ready for release. "Tested" means automated tests ran and passed here. Device testing is tracked separately.
+Updated: 10 Dec 2026 (end of Phase 10). Status scale: Not started · In progress · Implemented · Tested · Verified · Blocked · Ready for release. "Tested" means automated tests ran and passed here. Device testing is tracked separately.
 
 ## Audit of the existing prototype (v0.1.0, commit 74aa472)
 | Area | What exists | Reuse? |
@@ -37,7 +37,7 @@ Updated: 10 Dec 2026 (end of Phase 9). Status scale: Not started · In progress 
 | 19 | SQLCipher (random raw key in Keychain/Keystore, cipher_version check, one-time conversion of older plaintext DBs), app lock with biometrics + PIN (scrypt hash, back-off), auto-lock, privacy screen | 9 | Implemented; lock rules and key handling tested. SQLCipher, biometrics and the privacy screen need a device test |
 | 20 | Encrypted backup (.svbackup: scrypt + AES-256-GCM per section), restore (all-or-nothing, untrusted input), full delete (also clears PIN and reminders) | 9 | Tested (real SQLite, AES-GCM, scrypt); file picking and sharing need a device test |
 | 21 | Subscriptions (RevenueCat): entitlement rules, offline grace, paywall with real store prices, restore, manage; inert without keys | 9 | Rules tested. **Blocked** for live use: RevenueCat account, store products and the Free/Pro split need owner sign-off |
-| 22 | E2E, accessibility, performance | 10 | Not started |
+| 22 | E2E, accessibility, performance | 10 | Lint clean (ESLint, eslint-config-expo). Full suite passes in 4 time zones. Performance budgets and static accessibility checks tested. Maestro flows written, **not run** (need a device build). |
 | 23 | Play internal test / TestFlight | 11 | Blocked: developer accounts |
 | 24 | Legal drafts, marketing kit | 12 | Not started |
 

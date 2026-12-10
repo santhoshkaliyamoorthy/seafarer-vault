@@ -1,0 +1,27 @@
+# Add a finished contract and see it counted on the Sea-Time tab.
+appId: com.claxeaiq.seafarervault
+---
+- launchApp:
+    clearState: true
+- tapOn: "Skip setup, I'll do it later"
+- tapOn: "Sea-Time"
+- tapOn: "Add by hand"
+- tapOn:
+    id: "Vessel name"
+- inputText: "TEST TRADER"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Second Officer"
+- tapOn: "Second Officer"
+- tapOn:
+    id: "Sign-on date"
+- inputText: "2025-01-01"
+- tapOn:
+    id: "Sign-off date"
+- inputText: "2025-06-30"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Save contract"
+- tapOn: "Save contract"
+- assertVisible: "TEST TRADER.*"
+- assertVisible: "5m 30d|6m 0d|.*181d.*"

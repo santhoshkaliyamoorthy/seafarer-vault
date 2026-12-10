@@ -67,7 +67,7 @@ export default function Onboarding() {
               </Text>
               <Text variant="bodyLarge">Your sea service. Your certificates. Your career. All in one secure vault.</Text>
               <Card>
-                <Text>Everything stays on this phone. You don't need an account, and every question here is optional.</Text>
+                <Text>Everything stays on this phone. You don’t need an account, and every question here is optional.</Text>
                 <Text muted variant="caption">
                   Eligibility results are advisory and must be confirmed by your issuing administration. SeafarerVault is not
                   approved by or affiliated with DG Shipping, IMO or any administration.

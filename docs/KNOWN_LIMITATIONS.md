@@ -5,7 +5,7 @@
 - **Engine power:** engine pathways ignore contracts without a main-engine power (kW) on the vessel. The app warns which ones.
 - **"Month" conventions** beyond STCW calendar and flat 30 are not yet configured for any non-Indian administration.
 - **Prototype data:** the v1 schema and its demo data are replaced in Phase 2. Prototype databases on test phones are reset.
-- **Lint:** `expo lint` could not install its config here (network restriction). Run it on the Mac mini.
+- **Lint** runs with ESLint directly (`npm run lint`); `expo lint` itself could not reach Expo's servers from the build workspace.
 - **Notifications** are best-effort. iOS and Android may delay or drop scheduled local notifications, and the app must not promise delivery.
 - **OCR** accuracy depends on image quality. Handwritten CDC stamps may not be readable, and unreadable fields are left blank, never guessed. ML Kit does not expose per-word confidence through the wrapper, so confidence is based on how a value was found (labelled line, check digit) rather than the OCR engine's score.
 - **Scanning needs a development build.** The scanner and ML Kit are native modules and are not in Expo Go; there the scan screen says so and offers manual entry. Neither has been run on a device yet.

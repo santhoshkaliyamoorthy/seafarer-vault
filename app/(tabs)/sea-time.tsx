@@ -6,7 +6,7 @@ import { useAppData } from '@/src/data/useAppData';
 import { todayIso } from '@/src/domain/expiry';
 import { rankLabel } from '@/src/domain/profile/options';
 import { analyseService, type ServiceRecordInput } from '@/src/domain/seatime/analysis';
-import { CONVENTIONS, conventionFor } from '@/src/domain/seatime/conventions';
+import { conventionFor } from '@/src/domain/seatime/conventions';
 import type { StcwDuration } from '@/src/domain/seatime/seaTimeEngine';
 import { Badge, Button, Card, EmptyState, Screen, Skeleton, styles, Text } from '@/src/ui/components';
 import { VESSEL_TYPES } from '@/src/ui/ServiceForm';

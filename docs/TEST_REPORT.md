@@ -2,6 +2,34 @@
 
 Only results that were actually executed are recorded here.
 
+## Run 2026-12-10 (Phase 10, branch develop)
+| Suite | Total | Passed | Failed | Skipped |
+|---|---|---|---|---|
+| Unit and integration (domain, data, services, security) | 239 | 239 | 0 | 0 |
+| Performance budgets (`src/__perf__`) | 5 | 5 | 0 | 0 |
+| Static accessibility (`src/__a11y__`, 27 files × 3 checks) | 81 | 81 | 0 | 0 |
+| **Total** | **325** | **325** | **0** | **0** |
+
+**Time zones:** the full suite (239 tests at the time) passed with TZ=UTC, Pacific/Kiritimati, America/Los_Angeles and Asia/Kolkata. The final 325-test run used the default zone (UTC).
+
+**Lint:** `npx eslint .` reports 0 problems.
+
+**Bundles:** Android and iOS JS bundles built (Android Hermes bytecode 6.7 MB).
+
+**Performance** (Node 22 on the build server; expect a mid-range phone running Hermes to be several times slower):
+| Operation | Measured | Budget |
+|---|---|---|
+| analyseService, 300 contracts | 15 ms | 500 ms |
+| Master eligibility-date estimate, 300 contracts | 26 ms | 3000 ms |
+| planRenewals, 1000 documents | 75 ms | 500 ms |
+| reminderSchedule, 1000 documents | 16 ms | 500 ms |
+| Vault text search, 2000 rows (SQLite) | 1 ms | 200 ms |
+| Joining pack, 40 documents | 102 ms | 3000 ms |
+
+**Coverage** (all of `src/**/*.ts`): statements 85.7% of the files exercised by tests. Pure domain code is 92–100%. Native adapters (`src/security/*Store`, `dbEncryption`, `services/*native*`, `subscription`) are 0–35% because they can only run on a device.
+
+**Not run:** Maestro E2E flows (`.maestro/`), screen-reader passes (VoiceOver, TalkBack), low-storage and permission-denied behaviour on a device, cold-start time. These need the Mac mini or a phone with a development build.
+
 ## Run 2026-12-10 (Phase 9, branch develop)
 | Suite | Total | Passed | Failed | Skipped |
 |---|---|---|---|---|
