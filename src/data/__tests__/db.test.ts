@@ -85,6 +85,10 @@ describe('migrations', () => {
     const db = await freshDb();
     await expect(
       addDocument(db, { category_code: 'PASSPORT', name: 'P', validity_kind: 'EXPIRES', issue_date: '2025-01-01', expiry_date: '2024-01-01' }),
+    ).rejects.toThrow(/before the issue date/);
+    // The database enforces it too, if a caller skips validation.
+    await expect(
+      db.runAsync("INSERT INTO seafarer_documents (id, category_code, name, validity_kind, issue_date, expiry_date) VALUES ('z', 'PASSPORT', 'P', 'EXPIRES', '2025-01-01', '2024-01-01')"),
     ).rejects.toThrow(/CHECK constraint/);
   });
 

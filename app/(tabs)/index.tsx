@@ -99,10 +99,10 @@ export default function HomeScreen() {
         <Card title="Quick actions">
           <View style={{ gap: spacing.sm }}>
             <Button kind="secondary" label="Check eligibility" onPress={() => router.navigate('/career')} />
-            <Button kind="secondary" label="Open vault" onPress={() => router.navigate('/vault')} />
+            <Button kind="secondary" label="Add certificate" onPress={() => router.push('/document/new')} />
           </View>
           <Text muted variant="caption">
-            Scanning, adding records, renewal calendar and joining packs arrive in the next phases.
+            Scanning, adding sea service, the renewal calendar and joining packs arrive in the next phases.
           </Text>
         </Card>
       </ScrollView>

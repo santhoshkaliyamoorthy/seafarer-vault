@@ -35,7 +35,17 @@
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"
         }
-      ]
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "SeafarerVault uses the camera to photograph your certificates and CDC pages. Photos are encrypted and stay on this phone.",
+          "photosPermission": "SeafarerVault lets you choose photos of your certificates. They are encrypted and stay on this phone.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-secure-store",
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true

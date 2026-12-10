@@ -2,6 +2,16 @@
 
 Only results that were actually executed are recorded here.
 
+## Run 2026-12-10 (Phase 3, branch develop)
+| Suite | Total | Passed | Failed | Skipped |
+|---|---|---|---|---|
+| src/domain | 66 | 66 | 0 | 0 |
+| src/data | 21 | 21 | 0 | 0 |
+| src/services (vault: validation, search, renewals, audit, encryption, tamper, wrong key, duplicates, delete; base64) | 26 | 26 | 0 | 0 |
+| **Total** | **113** | **113** | **0** | **0** |
+
+`tsc --noEmit` clean; Android JS bundle built. Encryption tests use Node's AES-256-GCM in the same byte layout as expo-crypto. The on-device expo-crypto and SecureStore path has **not** been executed.
+
 ## Run 2026-12-10 (Phase 2, branch develop)
 | Suite | Total | Passed | Failed | Skipped |
 |---|---|---|---|---|

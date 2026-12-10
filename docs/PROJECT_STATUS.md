@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 10 Dec 2026 (end of Phase 2). Status scale: Not started · In progress · Implemented · Tested · Verified · Blocked · Ready for release. "Tested" means automated tests ran and passed here. Device testing is tracked separately.
+Updated: 10 Dec 2026 (end of Phase 3). Status scale: Not started · In progress · Implemented · Tested · Verified · Blocked · Ready for release. "Tested" means automated tests ran and passed here. Device testing is tracked separately.
 
 ## Audit of the existing prototype (v0.1.0, commit 74aa472)
 | Area | What exists | Reuse? |
@@ -21,8 +21,8 @@ Updated: 10 Dec 2026 (end of Phase 2). Status scale: Not started · In progress 
 | 3 | Onboarding (skippable) | 2 | Implemented (no device run yet); profile save tested |
 | 4 | Normalised DB schema v2 (23 tables, FK, checks, indexes) | 2 | Tested (real SQLite in Jest, incl. v1 to v2 upgrade) |
 | 5 | Dashboard (totals, verified/unverified, expiring, overdue, medical, active contract) | 2/7 | Implemented; summary logic tested. Quick actions show only working features. |
-| 6 | Vault: 27 categories, CRUD, images, PDFs, search, archive, history | 3 | Not started |
-| 7 | Attachment encryption | 3 | Not started |
+| 6 | Vault: 27 categories, add/edit, front/back images, PDFs, search, filters, archive/restore, renewal history, permanent delete, share with confirmation | 3 | Implemented; repository and service logic tested; screens not yet run on a device |
+| 7 | Attachment encryption (AES-256-GCM, key in Keychain/Keystore) | 3 | Implemented; encryption, tamper and wrong-key behaviour tested with Node AES-GCM in the same format. The expo-crypto path still needs a device test. |
 | 8 | Sea-time v1 (calendar/flat-30, overlaps, leap years) | 0 | Tested |
 | 9 | Sea-time v2 (vessels, multiple CDCs, ongoing, duplicates, breakdown, ETA) | 4 | Not started |
 | 10 | Document scanning + OCR with confirmation | 5 | Not started |

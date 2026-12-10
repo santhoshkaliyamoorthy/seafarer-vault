@@ -1,6 +1,15 @@
 # Changelog
 
 ## [Unreleased], develop branch
+### Phase 3 (10 Dec 2026)
+- Vault: add, edit, search (name/number/authority/notes), filters (expiring, expired, no expiry, archived), archive and restore, permanent delete.
+- Validity kinds: expires, no expiry, lifetime. Separate revalidation and refresher due dates. Expiry dates are never filled in automatically.
+- Renewal history (`certificate_renewals`).
+- Attachments: front/back photos (camera or photos), PDFs; encrypted with AES-256-GCM (expo-crypto) under a key in expo-secure-store (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`); SHA-256 duplicate detection; 25 MB limit; no orphan files on failure.
+- Previews are decrypted in memory (data URI), so no plaintext image files. Shares write a temp file that is deleted afterwards and wiped at launch and on background.
+- "Delete all data" also deletes the encrypted files and destroys the key.
+- Audit events store event names and IDs only.
+
 ### Phase 2 (10 Dec 2026)
 - Schema v2: 23 normalised tables with foreign keys, CHECK constraints and indexes; 27 system document categories; v1 to v2 upgrade path.
 - Repositories for profile, settings, documents and sea service (vessel de-duplication by IMO number, duplicate-contract guard, transactional writes).

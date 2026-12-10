@@ -4,6 +4,8 @@ import { Alert, ScrollView } from 'react-native';
 
 import { setSetting } from '@/src/data/repositories/settingsRepo';
 import { loadSampleData, wipeUserData } from '@/src/data/seed';
+import { destroyFileKey } from '@/src/security/expoCipher';
+import { wipePlaintextCache, wipeVaultFiles } from '@/src/services/expoBlobStore';
 import { useAppData } from '@/src/data/useAppData';
 import { rankLabel, labelOf, DEPARTMENTS, ADMINISTRATIONS } from '@/src/domain/profile/options';
 import { RULES, type DurationMethod } from '@/src/domain/seatime/rules.config';
@@ -22,7 +24,7 @@ export default function SettingsScreen() {
   function confirmWipe() {
     Alert.alert(
       'Delete all data?',
-      'This permanently deletes your profile, documents and sea service from this phone. It cannot be undone, and there is no copy in the cloud.',
+      'This permanently deletes your profile, documents, images, PDFs and sea service from this phone, and destroys the encryption key. It cannot be undone, and there is no copy in the cloud.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -30,6 +32,9 @@ export default function SettingsScreen() {
           style: 'destructive',
           onPress: async () => {
             await wipeUserData(db);
+            wipeVaultFiles();
+            wipePlaintextCache();
+            await destroyFileKey();
             router.replace('/onboarding');
           },
         },

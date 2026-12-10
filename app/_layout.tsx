@@ -3,9 +3,11 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider } from 'expo-sqlite';
 import { useEffect } from 'react';
+import { AppState } from 'react-native';
 import 'react-native-reanimated';
 
 import { DATABASE_NAME, migrateDbIfNeeded } from '@/src/data/schema';
+import { wipePlaintextCache } from '@/src/services/expoBlobStore';
 import { darkColors, lightColors, useTheme } from '@/src/ui/theme';
 
 export {
@@ -31,6 +33,15 @@ export default function RootLayout() {
   useEffect(() => {
     if (loaded) SplashScreen.hideAsync();
   }, [loaded]);
+
+  // Decrypted temp files (shares) never outlive the session: wipe at launch and on background.
+  useEffect(() => {
+    wipePlaintextCache();
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'background') wipePlaintextCache();
+    });
+    return () => sub.remove();
+  }, []);
 
   if (!loaded) return null;
 
