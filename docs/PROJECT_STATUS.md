@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 10 Dec 2026 (end of Phase 11 preparation). Status scale: Not started · In progress · Implemented · Tested · Verified · Blocked · Ready for release. "Tested" means automated tests ran and passed here. Device testing is tracked separately.
+Updated: 10 Dec 2026 (end of Phase 12). Readiness verdict: see RELEASE_READINESS_AUDIT.md. Status scale: Not started · In progress · Implemented · Tested · Verified · Blocked · Ready for release. "Tested" means automated tests ran and passed here. Device testing is tracked separately.
 
 ## Audit of the existing prototype (v0.1.0, commit 74aa472)
 | Area | What exists | Reuse? |
@@ -39,7 +39,7 @@ Updated: 10 Dec 2026 (end of Phase 11 preparation). Status scale: Not started ·
 | 21 | Subscriptions (RevenueCat): entitlement rules, offline grace, paywall with real store prices, restore, manage; inert without keys | 9 | Rules tested. **Blocked** for live use: RevenueCat account, store products and the Free/Pro split need owner sign-off |
 | 22 | E2E, accessibility, performance | 10 | Lint clean (ESLint, eslint-config-expo). Full suite passes in 4 time zones. Performance budgets and static accessibility checks tested. Maestro flows written, **not run** (need a device build). |
 | 23 | Play internal test / TestFlight | 11 | Build config ready (`eas.json`, dev client, privacy manifest, blocked permissions; target API 36 and Xcode 26 requirements checked). **Blocked**: Expo, Apple Developer and Play Console accounts; export-compliance answer |
-| 24 | Legal drafts, marketing kit | 12 | Not started |
+| 24 | Legal drafts (`legal/` privacy policy and terms, HTML), marketing kit (`marketing/STORE_LISTING.md`), production readiness audit | 12 | Implemented as drafts. **Open**: legal review, domain/email verification, grievance officer |
 
 ## Blockers
 1. ~~GitHub~~ connected; develop is pushed.

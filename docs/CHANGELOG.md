@@ -1,6 +1,11 @@
 # Changelog
 
 ## [Unreleased], develop branch
+### Phase 12 (10 Dec 2026)
+- Legal drafts in HTML, clearly marked DRAFT: privacy policy (on-device data, ML Kit and RevenueCat disclosures, user rights, DPDP Act 2023 / Rules 2025 notes for counsel) and terms of use (not affiliated with DG Shipping or IMO, advisory results, subscriptions, data responsibility).
+- Store listing kit with length-checked Play and App Store copy, screenshot plan and a launch note. No regulator names in keywords.
+- Production readiness audit: not ready for production. Code is complete for v1; device testing, accounts, owner decisions and legal review remain.
+
 ### Phase 11 preparation (10 Dec 2026)
 - `eas.json` with development, preview and production profiles; production submits to the Play internal track as a draft. Remote version source with auto-increment.
 - expo-dev-client added for device testing.

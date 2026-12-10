@@ -1,43 +1,47 @@
 # SeafarerVault
 
-By CLAXEAIQ PRIVATE LIMITED. Status: in development (see `docs/PROJECT_STATUS.md`). Eligibility results are advisory only and must be confirmed by the issuing administration. The app is not approved by or affiliated with DG Shipping or IMO.
+By CLAXEAIQ PRIVATE LIMITED. Status: v1 feature-complete in code, not yet released (see `docs/PROJECT_STATUS.md` and `docs/RELEASE_READINESS_AUDIT.md`). Eligibility results are advisory only and must be confirmed by the issuing administration. The app is not approved by or affiliated with DG Shipping or IMO.
 
-Offline-first Expo (SDK 58) app for Indian seafarers: a document vault, a sea-service log, and CoC / DCE eligibility based on the MS (STCW for Seafarers) Rules 2014 and DGS Circular 43 of 2025.
+Offline-first Expo (SDK 58) app for seafarers: an encrypted document vault, a sea-service log with STCW month counting, career eligibility checks from a versioned rule register, CDC scanning with on-device OCR, renewal planning, joining packs, and encrypted backup.
 
 ## Run it
 ```
 npm install
-npx expo start          # press i (iOS simulator) or a (Android), or scan with Expo Go
-npm test                # 73 Jest tests
+npx expo start             # Expo Go runs most screens; scanning, SQLCipher, biometrics and RevenueCat need a dev build
+eas build --profile development --platform android   # or ios; needs an Expo account
+npm test                   # Jest: unit, integration (real SQLite, AES-GCM, scrypt), performance budgets, static a11y
 npm run typecheck
+npm run lint
 ```
-The app runs in Expo Go because it only uses modules bundled with Expo (expo-sqlite). OCR and PDF merging will need a development build later.
+Optional: copy `.env.example` to `.env` and add RevenueCat public keys to switch subscriptions on. Without keys nothing is gated and no paywall appears.
 
 ## Layout
 ```
-app/                      Expo Router screens
-  _layout.tsx             SQLiteProvider: runs migrations, then seeds demo data on first launch
-  (tabs)/index.tsx        Dashboard: Master (FG) progress, expiry alerts, joining packs
-  (tabs)/vault.tsx        Documents grouped by category, with expiry badges
-  (tabs)/sea-time.tsx     Totals (calendar vs flat 30-day), eligibility cards, contract list
-  (tabs)/settings.tsx     Month-counting method, rule set info, reset demo data
-src/engine/               Pure TypeScript, with no React or SQLite imports
-  rules.config.ts         Every rule value, with its source and audit status
-  seaTimeEngine.ts        calculateStcwDuration plus the Chief Mate FG, Master FG and tanker DCE checks
-src/db/
-  schema.ts               4 tables, migrations tracked by PRAGMA user_version
-  seed.ts                 Fictional demo seafarer, 9 contracts and 12 documents
-  mappers.ts              Converts SQLite rows to engine types
-  useAppData.ts           Hook that loads all tables and reloads when a screen gains focus
-src/lib/expiry.ts         Expiry status thresholds (30 / 90 / 180 days)
-src/ui/components.tsx     Card, ProgressBar, Badge, EligibilityCard, Segmented
-docs/                     ARCHITECTURE, DEVELOPMENT_PLAN, PROJECT_STATUS, DATABASE_SCHEMA, SECURITY_ARCHITECTURE,
-                          REGULATORY_RULES_REGISTER, DATA_PRIVACY_REGISTER, TEST_REPORT, KNOWN_LIMITATIONS,
-                          DEPLOYMENT_ANDROID, DEPLOYMENT_IOS, RELEASE_CHECKLIST, CHANGELOG, COST_REGISTER, RULES_AUDIT
+app/                         Expo Router screens (tabs: Home, Vault, Sea-Time, Career, Settings; plus document/, service/,
+                             planner, pack, security, paywall, onboarding)
+src/domain/                  Pure TypeScript, no React or native imports
+  seatime/                   STCW duration engine, analysis, conventions, Chief Mate / Master / tanker DCE checks
+  rules/                     Rule packs with metadata (packs/inDgs2014.ts), evaluator, next-pathway selection
+  ocr/                       CDC field extractor (never guesses) and draft mapping
+  planning/                  Renewal planner, joining readiness, reminder schedule, .ics export
+  pack/                      Joining-pack PDF builder (pdf-lib)
+  subscription/              Entitlement rules (documents always free)
+src/data/                    SQLite schema + migrations, repositories, mappers, useAppData
+src/security/                Ports, AES-GCM file cipher, SQLCipher key handling, app lock
+src/services/                Attachments, OCR/scan flow, backup/restore, notifications, pack assembly, RevenueCat
+src/ui/                      Design system and shared forms
+legal/                       DRAFT privacy policy and terms (HTML), for legal review
+marketing/                   DRAFT store listing kit
+.maestro/                    End-to-end flows (need a device build)
+docs/                        Architecture, plan, status, schema, security, rules and privacy registers, test report,
+                             limitations, deployment guides, release checklist and audit, changelog, cost register
 ```
 
 ## Changing a rule
-Edit `src/engine/rules.config.ts` only. When the draft MS (STCW) Rules 2026 are notified, update the values and the `version` field, then run `npm test`.
+Add or update the rule in `src/domain/rules/packs/` and in `docs/REGULATORY_RULES_REGISTER.md` with its source and verification date, and bump the pack `version` so past assessments stay reproducible. A rule that can't be verified must be `UNVERIFIED`; the app then shows "Verification required".
 
 ## Schema changes
-Append a new SQL string to `MIGRATIONS` in `src/db/schema.ts`. Never edit a migration that has already shipped.
+Append a new SQL string to `MIGRATIONS` in `src/data/schema.ts`. Never edit a migration that has already shipped.
+
+## Release status
+See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) and [docs/RELEASE_READINESS_AUDIT.md](docs/RELEASE_READINESS_AUDIT.md). Legal drafts are in `legal/` and the store kit in `marketing/`. All are drafts until reviewed.
