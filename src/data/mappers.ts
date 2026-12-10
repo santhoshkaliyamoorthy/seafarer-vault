@@ -8,10 +8,11 @@ import type {
   SeaServiceLog,
   TankerFamily,
 } from '@/src/domain/seatime/seaTimeEngine';
+import { COC_GRADE_CODES } from '@/src/domain/seatime/seaTimeEngine';
 
 import type { SeafarerDocumentRow, SeaServiceWithVessel } from './types';
 
-const COC_GRADES: CocGrade[] = ['SECOND_MATE_FG', 'CHIEF_MATE_FG', 'MASTER_FG'];
+const COC_GRADES: readonly CocGrade[] = COC_GRADE_CODES;
 const DCE_TYPES: DceType[] = ['BASIC_OIL_CHEM', 'BASIC_GAS', 'ADVANCED_OIL', 'ADVANCED_CHEMICAL', 'ADVANCED_GAS'];
 const FAMILIES: TankerFamily[] = ['OIL', 'CHEMICAL', 'GAS'];
 
@@ -39,6 +40,7 @@ export function toSeaServiceLog(r: SeaServiceWithVessel, asOf: string): SeaServi
     vesselName: r.vessel_name,
     vesselType: r.vessel_type,
     grossTonnage: r.gross_tonnage ?? 0,
+    enginePowerKw: r.engine_power_kw ?? undefined,
     isDgsVerified: r.is_dgs_verified === 1,
     cargoFamiliesCertified: parseFamilies(r.cargo_families_certified),
     loadingOps: r.loading_ops ?? undefined,

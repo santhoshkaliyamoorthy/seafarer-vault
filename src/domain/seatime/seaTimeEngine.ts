@@ -20,7 +20,23 @@ export type VesselType =
 
 export type TankerFamily = 'OIL' | 'CHEMICAL' | 'GAS';
 
-export type CocGrade = 'SECOND_MATE_FG' | 'CHIEF_MATE_FG' | 'MASTER_FG';
+export type CocGrade =
+  | 'SECOND_MATE_FG'
+  | 'CHIEF_MATE_FG'
+  | 'MASTER_FG'
+  | 'MEO_CLASS_IV'
+  | 'MEO_CLASS_II'
+  | 'MEO_CLASS_I'
+  | 'ETO_COC'
+  /** Ratings: certificates of proficiency, stored as CoC-like grades for pathway checks. */
+  | 'NWR'
+  | 'AB_DECK'
+  | 'ERWR'
+  | 'AB_ENGINE';
+
+export const COC_GRADE_CODES: readonly CocGrade[] = [
+  'SECOND_MATE_FG', 'CHIEF_MATE_FG', 'MASTER_FG', 'MEO_CLASS_IV', 'MEO_CLASS_II', 'MEO_CLASS_I', 'ETO_COC', 'NWR', 'AB_DECK', 'ERWR', 'AB_ENGINE',
+];
 
 export type DceType = 'BASIC_OIL_CHEM' | 'BASIC_GAS' | 'ADVANCED_OIL' | 'ADVANCED_CHEMICAL' | 'ADVANCED_GAS';
 
@@ -33,6 +49,8 @@ export interface SeaServiceLog {
   vesselName?: string;
   vesselType: VesselType;
   grossTonnage: number;
+  /** Main engine power in kW, when known. Engine pathways need it. */
+  enginePowerKw?: number;
   isDgsVerified: boolean;
   /** For OIL_CHEM_TANKER: cargo families named on the company cargo certificate. */
   cargoFamiliesCertified?: TankerFamily[];
@@ -244,7 +262,7 @@ export function periodBreakdown(p: Period): { wholeMonths: number; residualDays:
   return { wholeMonths: k, residualDays: e - lastFullEnd, totalDays: e - s + 1 };
 }
 
-function monthsOf(periods: Period[], method: DurationMethod, rules: RulesConfig): number {
+export function monthsOf(periods: Period[], method: DurationMethod, rules: RulesConfig): number {
   if (periods.length === 0) return 0;
   const d = calculateStcwDuration(periods, rules);
   return method === 'CALENDAR' ? d.calendar.decimalMonths : d.flat30.decimalMonths;
@@ -265,7 +283,7 @@ function todayIso(): ISODate {
   return new Date().toISOString().slice(0, 10);
 }
 
-function cocDate(q: SeafarerQualifications, grade: CocGrade): ISODate | undefined {
+export function cocDate(q: SeafarerQualifications, grade: CocGrade): ISODate | undefined {
   return q.cocs
     .filter((c) => c.grade === grade)
     .map((c) => c.issueDate)
@@ -279,7 +297,7 @@ function hasCourse(q: SeafarerQualifications, codes: readonly string[], asOf: IS
 }
 
 /** Applies the DGS-verified filter and collects a warning for unverified logs. */
-function verifiedFilter(logs: SeaServiceLog[], rules: RulesConfig, warnings: string[]): SeaServiceLog[] {
+export function verifiedFilter(logs: SeaServiceLog[], rules: RulesConfig, warnings: string[]): SeaServiceLog[] {
   const unverified = logs.filter((l) => !l.isDgsVerified);
   if (unverified.length === 0) return logs;
   if (rules.verification.countOnlyDgsVerified) {
@@ -308,7 +326,7 @@ function result(method: DurationMethod, checks: RuleCheck[], warnings: string[])
   return { eligible: checks.every((c) => c.met), method, checks, warnings };
 }
 
-function periodsOf(logs: SeaServiceLog[], from?: ISODate, to?: ISODate): Period[] {
+export function periodsOf(logs: SeaServiceLog[], from?: ISODate, to?: ISODate): Period[] {
   return logs.map((l) => clip({ start: l.signOn, end: l.signOff }, from, to)).filter((p): p is Period => p !== null);
 }
 

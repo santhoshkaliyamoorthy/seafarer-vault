@@ -1,6 +1,14 @@
 # Changelog
 
 ## [Unreleased], develop branch
+### Phase 6 (10 Dec 2026)
+- Rule packs: each rule carries authority, jurisdiction, reference, source URL, effective date, last-verified date, version and status. Packs are stored by version in `rule_versions` / `qualification_rules`, and assessments record the rule version used (no personal details).
+- Pathways for every department: Deck Cadet to Second Mate, Chief Mate, Master, MEO Class IV, II and I, ETO, and deck and engine watch ratings. Able Seafarer Deck/Engine are unverified and give no verdict.
+- Outcomes: "Sea service met" (with the conditions to confirm with the MMD), "Not yet", or "Verification required". Any unverified rule or route, and any route the app cannot measure (workshop training), gives no verdict.
+- Engine rules count only ships with a known main-engine power of at least 750 kW, and only service after the required CoC.
+- Vault documents now have a Type (CoC grade, rating certificate, tanker endorsement, course), which the career checks read.
+- Career tab shows the next certificate for your department, with an official-source link.
+
 ### Phase 5 (10 Dec 2026)
 - Scan CDC pages (up to 4 per contract) with the platform document scanner, read on the phone with Google ML Kit text recognition. Nothing is uploaded.
 - Field extractor for vessel name, IMO (check digit enforced), rank, sign-on, sign-off, GT and kW. Every value carries a confidence and the line it came from. Ambiguous, impossible or two-digit-year values are left blank, never guessed. Horsepower is never converted to kW. Scanned text is treated as data only.

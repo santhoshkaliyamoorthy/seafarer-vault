@@ -4,7 +4,6 @@ import { ScrollView } from 'react-native';
 import { toQualifications, toSeaServiceLog } from '@/src/data/mappers';
 import { useAppData } from '@/src/data/useAppData';
 import { todayIso } from '@/src/domain/expiry';
-import { labelOf, DEPARTMENTS } from '@/src/domain/profile/options';
 import {
   checkChiefMateFgEligibility,
   checkMasterFgEligibility,
@@ -15,11 +14,12 @@ import {
   type SeaServiceLog,
 } from '@/src/domain/seatime/seaTimeEngine';
 import { estimateEligibilityDate } from '@/src/domain/seatime/analysis';
+import { evaluatePathway } from '@/src/domain/rules/evaluate';
+import { nextPathway } from '@/src/domain/rules/pathways';
+import { PathwayCard } from '@/src/ui/PathwayCard';
 import { isRealDate } from '@/src/data/repositories/documentsRepo';
 import { Choices, Field } from '@/src/ui/form';
 import { Badge, Card, EligibilityCard, Screen, Skeleton, styles, Text } from '@/src/ui/components';
-
-const VERIFIED_DEPARTMENTS = new Set(['DECK']);
 
 export default function CareerScreen() {
   const { data, loading } = useAppData();
@@ -34,33 +34,30 @@ export default function CareerScreen() {
     const opts = { asOf, method: data.settings.durationMethod };
     const cards: { title: string; result: EligibilityResult }[] = [];
     let estimate: { date: string | null; withPlan: string | null } | null = null;
-    if (dept === 'DECK') {
-      const holdsCm = q.cocs.some((c) => c.grade === 'CHIEF_MATE_FG');
-      const holds2m = q.cocs.some((c) => c.grade === 'SECOND_MATE_FG');
-      const fn = holdsCm ? checkMasterFgEligibility : holds2m ? checkChiefMateFgEligibility : null;
-      if (fn) {
-        const result = fn(q, logs, opts);
-        cards.push({ title: holdsCm ? 'Master (FG), ships 3000 GT or more' : 'Chief Mate (FG), ships 3000 GT or more', result });
-        const check = (l: SeaServiceLog[], d: string) => fn(q, l, { ...opts, asOf: d });
-        const ongoing = data.service.filter((s) => s.sign_on <= asOf && (s.sign_off === null || s.sign_off > asOf)).map((s) => ({ id: s.id, expectedSignOff: s.sign_off ?? s.expected_sign_off }));
-        const horizon = fromDayNumber(toDayNumber(asOf) + 365 * 6);
-        const base = logs;
-        const date = result.eligible ? asOf : estimateEligibilityDate(base, ongoing, [], asOf, horizon, check);
-        let withPlan: string | null = null;
-        const months = Number(plan.months);
-        if (!result.eligible && isRealDate(plan.start) && months > 0) {
-          const end = fromDayNumber(toDayNumber(plan.start) + Math.round(months * 30.44) - 1);
-          const planned: SeaServiceLog = { id: 'plan', signOn: plan.start, signOff: end, rank: plan.rank as SeaServiceLog['rank'], vesselType: 'BULK_CARRIER', grossTonnage: 40_000, isDgsVerified: true };
-          withPlan = estimateEligibilityDate(base, ongoing, [planned], asOf, horizon, check);
-        }
-        estimate = { date, withPlan };
+    const next = nextPathway(dept, data.profile?.administration ?? 'IN_DGS', q);
+    const pathway = next?.kind === 'RULE' ? evaluatePathway(next.rule, q, logs, opts) : null;
+    // Date estimate and planner: only for the deck officer rules, which have a dedicated tested engine.
+    if (next?.kind === 'RULE' && next.rule.builtin) {
+      const fn = next.rule.builtin === 'MASTER_FG' ? checkMasterFgEligibility : checkChiefMateFgEligibility;
+      const eligible = pathway?.outcome === 'ELIGIBLE';
+      const check = (l: SeaServiceLog[], d: string) => fn(q, l, { ...opts, asOf: d });
+      const ongoing = data.service.filter((s) => s.sign_on <= asOf && (s.sign_off === null || s.sign_off > asOf)).map((s) => ({ id: s.id, expectedSignOff: s.sign_off ?? s.expected_sign_off }));
+      const horizon = fromDayNumber(toDayNumber(asOf) + 365 * 6);
+      const date = eligible ? asOf : estimateEligibilityDate(logs, ongoing, [], asOf, horizon, check);
+      let withPlan: string | null = null;
+      const months = Number(plan.months);
+      if (!eligible && isRealDate(plan.start) && months > 0) {
+        const end = fromDayNumber(toDayNumber(plan.start) + Math.round(months * 30.44) - 1);
+        const planned: SeaServiceLog = { id: 'plan', signOn: plan.start, signOff: end, rank: plan.rank as SeaServiceLog['rank'], vesselType: 'BULK_CARRIER', grossTonnage: 40_000, isDgsVerified: true };
+        withPlan = estimateEligibilityDate(logs, ongoing, [planned], asOf, horizon, check);
       }
+      estimate = { date, withPlan };
     }
     if (logs.some((l) => /TANKER/.test(l.vesselType))) {
       cards.push({ title: 'Advanced tanker DCE: Oil', result: checkTankerDceEligibility('OIL', q, logs, opts) });
       cards.push({ title: 'Advanced tanker DCE: Chemical', result: checkTankerDceEligibility('CHEMICAL', q, logs, opts) });
     }
-    return { cards, holdsDeckCoc: q.cocs.length > 0, estimate };
+    return { cards, next, pathway, estimate };
   }, [data, asOf, dept, plan]);
 
   if (loading) return <Skeleton />;
@@ -70,28 +67,18 @@ export default function CareerScreen() {
       <ScrollView contentContainerStyle={styles.scroll}>
         <Card>
           <Text muted variant="caption">
-            Advisory only. Results are based on the MS (STCW for Seafarers) Rules 2014 as checked on 4 Dec 2026 and must be confirmed by
-            your issuing administration. Not approved by or affiliated with DG Shipping or IMO.
+            Advisory only. Results are based on the MS (STCW for Seafarers) Rules 2014 as recorded in the app's rule register, and must be
+            confirmed by your issuing administration (MMD). Not approved by or affiliated with DG Shipping or IMO.
           </Text>
         </Card>
 
-        {dept && !VERIFIED_DEPARTMENTS.has(dept) ? (
-          <Card title={`${labelOf(DEPARTMENTS, dept)} pathway`} right={<Badge label="Verification required" tone="warn" />}>
-            <Text>
-              The rules for this pathway have not yet been checked against official DG Shipping sources, so SeafarerVault can't give an
-              eligibility result yet.
-            </Text>
+        {view.next && view.next.kind !== 'RULE' ? (
+          <Card title="Next certificate" right={view.next.kind === 'NO_PACK' ? <Badge label="Verification required" tone="warn" /> : undefined}>
+            <Text>{view.next.message}</Text>
           </Card>
         ) : null}
 
-        {dept === 'DECK' && !view.holdsDeckCoc ? (
-          <Card title="Next CoC" right={<Badge label="Verification required" tone="warn" />}>
-            <Text>
-              Add your Second Mate or Chief Mate CoC to the vault to see your next step. The Deck Cadet to Second Mate rules have not yet
-              been verified.
-            </Text>
-          </Card>
-        ) : null}
+        {view.pathway ? <PathwayCard result={view.pathway} /> : null}
 
         {!dept ? (
           <Card title="Set your department">

@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 10 Dec 2026 (end of Phase 5). Status scale: Not started · In progress · Implemented · Tested · Verified · Blocked · Ready for release. "Tested" means automated tests ran and passed here. Device testing is tracked separately.
+Updated: 10 Dec 2026 (end of Phase 6). Status scale: Not started · In progress · Implemented · Tested · Verified · Blocked · Ready for release. "Tested" means automated tests ran and passed here. Device testing is tracked separately.
 
 ## Audit of the existing prototype (v0.1.0, commit 74aa472)
 | Area | What exists | Reuse? |
@@ -26,10 +26,10 @@ Updated: 10 Dec 2026 (end of Phase 5). Status scale: Not started · In progress 
 | 8 | Sea-time v1 (calendar/flat-30, overlaps, leap years) | 0 | Tested |
 | 9 | Sea-time v2: add/edit/delete contracts with all brief §6 fields, vessels by IMO, CDC link, ongoing contracts, duplicate/overlap/future/inverted-date detection, administration counting conventions, per-contract breakdown, by rank and vessel type, verified/unverified, estimated eligibility date, next-contract simulator | 4 | Implemented; analysis and repository logic tested. Evidence attachments per contract not yet in the UI. |
 | 10 | Document scanning + OCR with confirmation | 5 | Tested (automated, fakes); device test pending |
-| 11 | Rule packs with metadata; Verification-required outcome | 6 | Not started |
+| 11 | Rule packs with metadata (authority, jurisdiction, reference, source, effective, last verified, version, status), stored per version with assessments; Verification-required outcome | 6 | Tested |
 | 12 | Deck: Chief Mate FG, Master FG | 0/6 | Tested (rules verified) |
 | 13 | Tanker DCE + revalidation | 0/6 | Tested (rules verified) |
-| 14 | Deck Cadet to 2/M; engine, ETO and rating pathways | 6 | Blocked until rules are verified |
+| 14 | Deck Cadet to 2/M (Rule 20); MEO IV, II, I (Rules 35–37); ETO (Rule 48); NWR and ERWR ratings (Rules 33, 46) | 6 | Tested. Rules read from the official 2014 text on 10 Dec 2026; owner review recommended. MEO IV and ETO always return Verification required (workshop time can't be counted). AB Deck/Engine (Rules 34, 47) stay UNVERIFIED. |
 | 15 | Renewal planner | 7 | Not started |
 | 16 | Joining readiness | 7 | Not started |
 | 17 | Calendar, local notifications, .ics export | 7 | Not started |
@@ -42,8 +42,8 @@ Updated: 10 Dec 2026 (end of Phase 5). Status scale: Not started · In progress 
 | 24 | Legal drafts, marketing kit | 12 | Not started |
 
 ## Blockers
-1. GitHub is not connected, so the repo is handed over as a zip.
+1. ~~GitHub~~ connected; develop is pushed.
 2. Apple Developer (organisation) and Google Play Console accounts.
 3. Expo account for EAS.
-4. Official sources for the engine, ETO, rating and cadet pathways.
+4. Word-for-word confirmation of Rules 34 and 47 (AB Deck/Engine) and the Rule 37 30-month reduction. thc.nic.in is blocked from this workspace.
 5. Device or simulator access for native testing (Mac mini).

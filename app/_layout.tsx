@@ -1,12 +1,14 @@
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { SQLiteProvider } from 'expo-sqlite';
+import { SQLiteProvider, type SQLiteDatabase } from 'expo-sqlite';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import 'react-native-reanimated';
 
+import { syncRulePack } from '@/src/data/repositories/rulesRepo';
 import { DATABASE_NAME, migrateDbIfNeeded } from '@/src/data/schema';
+import { RULE_PACKS } from '@/src/domain/rules/pathways';
 import { wipePlaintextCache } from '@/src/services/expoBlobStore';
 import { darkColors, lightColors, useTheme } from '@/src/ui/theme';
 
@@ -46,10 +48,15 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
-    <SQLiteProvider databaseName={DATABASE_NAME} onInit={migrateDbIfNeeded}>
+    <SQLiteProvider databaseName={DATABASE_NAME} onInit={initDatabase}>
       <RootLayoutNav />
     </SQLiteProvider>
   );
+}
+
+async function initDatabase(db: SQLiteDatabase) {
+  await migrateDbIfNeeded(db);
+  for (const pack of Object.values(RULE_PACKS)) await syncRulePack(db, pack);
 }
 
 function RootLayoutNav() {

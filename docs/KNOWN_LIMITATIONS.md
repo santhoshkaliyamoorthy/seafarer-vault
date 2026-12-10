@@ -1,7 +1,8 @@
 # Known limitations
 
 - **No device testing yet.** The cloud workspace has no iOS or Android simulator. Native features are built behind adapters and tested with fakes only.
-- **Rules coverage:** only deck (Chief Mate, Master) and tanker DCE rules are verified. Every other pathway returns "Verification required".
+- **Rules coverage:** India (DGS) only. Deck, engine, ETO and watch-rating rules are in the register; Able Seafarer Deck/Engine are unverified. MEO Class IV and ETO always show "Verification required" because workshop training time can't be counted. The Rule 37 30-month reduction is not applied. Offshore and other departments have no rules yet. Exams, courses, age and medical fitness are listed for the user to confirm, not checked.
+- **Engine power:** engine pathways ignore contracts without a main-engine power (kW) on the vessel. The app warns which ones.
 - **"Month" conventions** beyond STCW calendar and flat 30 are not yet configured for any non-Indian administration.
 - **Prototype data:** the v1 schema and its demo data are replaced in Phase 2. Prototype databases on test phones are reset.
 - **Lint:** `expo lint` could not install its config here (network restriction). Run it on the Mac mini.
