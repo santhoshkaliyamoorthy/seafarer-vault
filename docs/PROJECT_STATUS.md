@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 10 Dec 2026 (end of Phase 3). Status scale: Not started · In progress · Implemented · Tested · Verified · Blocked · Ready for release. "Tested" means automated tests ran and passed here. Device testing is tracked separately.
+Updated: 10 Dec 2026 (end of Phase 4). Status scale: Not started · In progress · Implemented · Tested · Verified · Blocked · Ready for release. "Tested" means automated tests ran and passed here. Device testing is tracked separately.
 
 ## Audit of the existing prototype (v0.1.0, commit 74aa472)
 | Area | What exists | Reuse? |
@@ -24,7 +24,7 @@ Updated: 10 Dec 2026 (end of Phase 3). Status scale: Not started · In progress 
 | 6 | Vault: 27 categories, add/edit, front/back images, PDFs, search, filters, archive/restore, renewal history, permanent delete, share with confirmation | 3 | Implemented; repository and service logic tested; screens not yet run on a device |
 | 7 | Attachment encryption (AES-256-GCM, key in Keychain/Keystore) | 3 | Implemented; encryption, tamper and wrong-key behaviour tested with Node AES-GCM in the same format. The expo-crypto path still needs a device test. |
 | 8 | Sea-time v1 (calendar/flat-30, overlaps, leap years) | 0 | Tested |
-| 9 | Sea-time v2 (vessels, multiple CDCs, ongoing, duplicates, breakdown, ETA) | 4 | Not started |
+| 9 | Sea-time v2: add/edit/delete contracts with all brief §6 fields, vessels by IMO, CDC link, ongoing contracts, duplicate/overlap/future/inverted-date detection, administration counting conventions, per-contract breakdown, by rank and vessel type, verified/unverified, estimated eligibility date, next-contract simulator | 4 | Implemented; analysis and repository logic tested. Evidence attachments per contract not yet in the UI. |
 | 10 | Document scanning + OCR with confirmation | 5 | Not started |
 | 11 | Rule packs with metadata; Verification-required outcome | 6 | Not started |
 | 12 | Deck: Chief Mate FG, Master FG | 0/6 | Tested (rules verified) |

@@ -100,9 +100,10 @@ export default function HomeScreen() {
           <View style={{ gap: spacing.sm }}>
             <Button kind="secondary" label="Check eligibility" onPress={() => router.navigate('/career')} />
             <Button kind="secondary" label="Add certificate" onPress={() => router.push('/document/new')} />
+            <Button kind="secondary" label="Add sea service" onPress={() => router.push('/service/new')} />
           </View>
           <Text muted variant="caption">
-            Scanning, adding sea service, the renewal calendar and joining packs arrive in the next phases.
+            Scanning, the renewal calendar and joining packs arrive in the next phases.
           </Text>
         </Card>
       </ScrollView>

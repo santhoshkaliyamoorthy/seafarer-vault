@@ -1,6 +1,13 @@
 # Changelog
 
 ## [Unreleased], develop branch
+### Phase 4 (10 Dec 2026)
+- Contract form with every field from brief §6 (vessel, IMO, flag, type, GT, DWT, kW, propulsion, trading area, rank, department, dates, company, watchkeeping, TRB, DGS verified, CDC link, tanker cargo and operations). Blank sign-off means on board.
+- Counting conventions per administration (India DGS and STCW verified; anything else is flagged unverified). Inclusive and exclusive end dates are supported.
+- Analysis: Y/M/D total, calendar days, verified/unverified, by rank, by vessel type, and a per-contract breakdown (whole months + leftover days).
+- Issues: duplicates, overlaps, future sign-on, sign-off before sign-on, ongoing contracts, and expected sign-off passed.
+- Estimated eligibility date (binary search over the projected service), plus a next-contract simulator on the Career tab.
+
 ### Phase 3 (10 Dec 2026)
 - Vault: add, edit, search (name/number/authority/notes), filters (expiring, expired, no expiry, archived), archive and restore, permanent delete.
 - Validity kinds: expires, no expiry, lifetime. Separate revalidation and refresher due dates. Expiry dates are never filled in automatically.

@@ -85,6 +85,9 @@ export interface SeaServiceRecordRow {
 
 /** A service record joined with its vessel, as the UI and engine consume it. */
 export type SeaServiceWithVessel = SeaServiceRecordRow & {
+  flag?: string | null;
+  deadweight?: number | null;
+  propulsion_type?: string | null;
   vessel_name: string;
   imo_number: string | null;
   vessel_type: VesselType;

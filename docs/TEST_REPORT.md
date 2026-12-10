@@ -2,6 +2,16 @@
 
 Only results that were actually executed are recorded here.
 
+## Run 2026-12-10 (Phase 4, branch develop)
+| Suite | Total | Passed | Failed | Skipped |
+|---|---|---|---|---|
+| src/domain (engine, analysis, conventions, eligibility-date estimate, time-zone check, expiry, dashboard) | 80 | 80 | 0 | 0 |
+| src/data (migrations, constraints, repositories incl. contract edit and validation) | 22 | 22 | 0 | 0 |
+| src/services (vault, encryption, base64) | 26 | 26 | 0 | 0 |
+| **Total** | **128** | **128** | **0** | **0** |
+
+`tsc --noEmit` clean; Android JS bundle built. Not run: device or UI tests.
+
 ## Run 2026-12-10 (Phase 3, branch develop)
 | Suite | Total | Passed | Failed | Skipped |
 |---|---|---|---|---|

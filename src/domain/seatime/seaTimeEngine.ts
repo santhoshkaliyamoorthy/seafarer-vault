@@ -233,6 +233,17 @@ export function calculateStcwDuration(periods: Period[], rules: RulesConfig = RU
   };
 }
 
+/** Whole calendar months and leftover days of one period, before leftover days are pooled. */
+export function periodBreakdown(p: Period): { wholeMonths: number; residualDays: number; totalDays: number } {
+  const s = toDayNumber(p.start);
+  const e = toDayNumber(p.end);
+  if (e < s) throw new Error(`Sign-off ${p.end} is before sign-on ${p.start}`);
+  let k = 0;
+  while (endOfKthMonth(s, k + 1) <= e) k++;
+  const lastFullEnd = k === 0 ? s - 1 : endOfKthMonth(s, k);
+  return { wholeMonths: k, residualDays: e - lastFullEnd, totalDays: e - s + 1 };
+}
+
 function monthsOf(periods: Period[], method: DurationMethod, rules: RulesConfig): number {
   if (periods.length === 0) return 0;
   const d = calculateStcwDuration(periods, rules);

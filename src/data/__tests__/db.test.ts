@@ -8,9 +8,18 @@ import { DOCUMENT_CATEGORIES } from '@/src/domain/vault/categories';
 
 import { toQualifications, toSeaServiceLog } from '../mappers';
 import { V1 } from '../migrations/v1';
-import { addDocument, archiveDocument, listDocuments } from '../repositories/documentsRepo';
+import { addDocument, archiveDocument, isRealDate, listDocuments } from '../repositories/documentsRepo';
 import { completeOnboarding, getProfile, saveProfile } from '../repositories/profileRepo';
-import { addSeaService, DuplicateServiceError, listSeaService, type SeaServiceInput, type VesselInput } from '../repositories/seaServiceRepo';
+import {
+  addSeaService,
+  DuplicateServiceError,
+  getSeaService,
+  listSeaService,
+  updateSeaService,
+  validateService,
+  type SeaServiceInput,
+  type VesselInput,
+} from '../repositories/seaServiceRepo';
 import { DEFAULT_SETTINGS, getSettings, setSetting } from '../repositories/settingsRepo';
 import { DATABASE_VERSION, migrateDbIfNeeded } from '../schema';
 import { loadSampleData, wipeUserData } from '../seed';
@@ -190,5 +199,25 @@ describe('sample data', () => {
     expect(await listSeaService(db)).toHaveLength(0);
     expect(await getProfile(db)).toBeNull();
     expect((await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM document_categories'))?.n).toBe(27);
+  });
+});
+
+describe('editing sea service', () => {
+  test('update moves a contract to the corrected vessel and keeps duplicate protection', async () => {
+    const db = await freshDb();
+    const id = await addSeaService(db, vessel({ imo_number: '1111111', name: 'MV Wrong' }), service());
+    await updateSeaService(db, id, vessel({ imo_number: '2222222', name: 'MV Right', engine_power_kw: 9000 }), service({ sign_off: null, expected_sign_off: '2025-02-01' }));
+    expect(await getSeaService(db, id)).toMatchObject({ vessel_name: 'MV Right', imo_number: '2222222', sign_off: null, engine_power_kw: 9000 });
+
+    const other = await addSeaService(db, vessel({ imo_number: '3333333' }), service({ sign_on: '2025-05-01', sign_off: '2025-06-01' }));
+    await expect(updateSeaService(db, other, vessel({ imo_number: '2222222', name: 'MV Right' }), service())).rejects.toBeInstanceOf(DuplicateServiceError);
+
+    expect(validateService(vessel({ name: ' ', imo_number: '12', gross_tonnage: -5 }), service({ sign_on: '2025-02-30', sign_off: '2024-01-01' }), isRealDate)).toEqual([
+      'Enter the vessel name.',
+      'IMO number must be 7 digits.',
+      'Gross tonnage must be a positive number.',
+      'Sign-on must be a real date (YYYY-MM-DD).',
+    ]);
+    expect(validateService(vessel(), service({ sign_on: '2025-02-01', sign_off: '2025-01-01' }), isRealDate)).toEqual(['Sign-off is before sign-on.']);
   });
 });
