@@ -5,7 +5,7 @@
  * backing up or deleting the user's existing documents. Only the listed Pro
  * features are gated, and only when subscriptions are configured in the build.
  *
- * The Pro feature list is a proposal awaiting the product owner's sign-off.
+ * Pro feature list approved by the product owner on 10 Dec 2026.
  */
 export type Feature =
   | 'VIEW_DOCUMENTS'

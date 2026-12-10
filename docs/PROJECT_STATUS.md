@@ -36,7 +36,7 @@ Updated: 10 Dec 2026 (end of Phase 12). Readiness verdict: see RELEASE_READINESS
 | 18 | Joining-pack PDF: choose and order documents (pre-selected from the joining list), cover, index with page numbers, footer, optional watermark, hide numbers on cover/index, size presets with a large-file warning, share after confirmation, temp file deleted | 8 | PDF builder and assembly tested (pdf-lib in Node); image resizing and sharing need a device test |
 | 19 | SQLCipher (random raw key in Keychain/Keystore, cipher_version check, one-time conversion of older plaintext DBs), app lock with biometrics + PIN (scrypt hash, back-off), auto-lock, privacy screen | 9 | Implemented; lock rules and key handling tested. SQLCipher, biometrics and the privacy screen need a device test |
 | 20 | Encrypted backup (.svbackup: scrypt + AES-256-GCM per section), restore (all-or-nothing, untrusted input), full delete (also clears PIN and reminders) | 9 | Tested (real SQLite, AES-GCM, scrypt); file picking and sharing need a device test |
-| 21 | Subscriptions (RevenueCat): entitlement rules, offline grace, paywall with real store prices, restore, manage; inert without keys | 9 | Rules tested. **Blocked** for live use: RevenueCat account, store products and the Free/Pro split need owner sign-off |
+| 21 | Subscriptions (RevenueCat): entitlement rules, offline grace, paywall with real store prices, restore, manage; inert without keys | 9 | Rules tested. **Blocked** for live use: RevenueCat account and store products (Free/Pro split approved 10 Dec 2026; prices still to set) |
 | 22 | E2E, accessibility, performance | 10 | Lint clean (ESLint, eslint-config-expo). Full suite passes in 4 time zones. Performance budgets and static accessibility checks tested. Maestro flows written, **not run** (need a device build). |
 | 23 | Play internal test / TestFlight | 11 | Build config ready (`eas.json`, dev client, privacy manifest, blocked permissions; target API 36 and Xcode 26 requirements checked). **Blocked**: Expo, Apple Developer and Play Console accounts; export-compliance answer |
 | 24 | Legal drafts (`legal/` privacy policy and terms, HTML), marketing kit (`marketing/STORE_LISTING.md`), production readiness audit | 12 | Implemented as drafts. **Open**: legal review, domain/email verification, grievance officer |
@@ -46,6 +46,6 @@ Updated: 10 Dec 2026 (end of Phase 12). Readiness verdict: see RELEASE_READINESS
 2. Apple Developer (organisation) and Google Play Console accounts.
 3. Expo account for EAS.
 6. Export-compliance answer for Apple (encryption of user data on device).
-7. Free/Pro split and prices (decision card in the project thread).
+7. Prices for Pro (feature split approved 10 Dec 2026).
 4. Word-for-word confirmation of Rules 34 and 47 (AB Deck/Engine) and the Rule 37 30-month reduction. thc.nic.in is blocked from this workspace.
 5. Device or simulator access for native testing (Mac mini).

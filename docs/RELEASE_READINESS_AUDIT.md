@@ -30,6 +30,6 @@ Audit date: 10 Dec 2026, branch `develop` at the end of Phase 12. Each acceptanc
 ## Before the first TestFlight or internal-track build
 1. Create the Expo, Apple Developer (organisation) and Play Console accounts (cost approval: Apple USD 99 per year; Google USD 25 once, per COST_REGISTER.md).
 2. Build the development profile and run RELEASE_CHECKLIST items 1, 5–9 and the Maestro flows on the Mac mini simulators and one Android phone.
-3. Decide the Free/Pro split and prices; then create the RevenueCat project and store products.
+3. Set Pro prices (the feature split was approved on 10 Dec 2026); then create the RevenueCat project and store products.
 4. Answer Apple export compliance; confirm Data safety and privacy labels.
 5. Have counsel review the legal drafts; verify claxeaiq.com and admin@claxeaiq.com; appoint a grievance officer.

@@ -24,7 +24,7 @@
 - App lock: PIN (4–8 digits, weak PINs refused, scrypt hash in secure storage, back-off after 5 wrong tries) plus Face ID / fingerprint; locks at launch and after 0, 1 or 5 minutes in the background.
 - Privacy screen (on by default): blocks screenshots on Android and blurs the app switcher on iOS.
 - Encrypted backup and restore: one `.svbackup` file, passphrase of 10+ characters, scrypt (N=2^15) and AES-256-GCM. Restore checks the whole file before changing anything, accepts only known tables and columns, and re-encrypts files under the phone's key.
-- Subscriptions with RevenueCat: Pro gates scanning, the joining pack and the renewal planner (proposal). Documents, sea time, reminders, backup, sharing and career checks stay free. Builds without RevenueCat keys gate nothing and show no paywall.
+- Subscriptions with RevenueCat: Pro gates scanning, the joining pack and the renewal planner (approved by the product owner, 10 Dec 2026). Documents, sea time, reminders, backup, sharing and career checks stay free. Builds without RevenueCat keys gate nothing and show no paywall.
 - "Delete all data" also removes the PIN and scheduled reminders.
 
 ### Phase 8 (10 Dec 2026)
