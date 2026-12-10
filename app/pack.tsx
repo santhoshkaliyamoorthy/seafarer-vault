@@ -14,10 +14,11 @@ import { vaultService } from '@/src/services/vault';
 import { Badge, Button, Card, Screen, Segmented, Skeleton, styles, Text } from '@/src/ui/components';
 import { Field } from '@/src/ui/form';
 import { minTouch, spacing, useTheme } from '@/src/ui/theme';
+import { ProGate } from '@/src/ui/ProGate';
 
 const mb = (n: number) => `${(n / 1024 / 1024).toFixed(1)} MB`;
 
-export default function JoiningPack() {
+function JoiningPackInner() {
   const db = useSQLiteContext();
   const { colors } = useTheme();
   const { data, loading } = useAppData();
@@ -157,5 +158,13 @@ export default function JoiningPack() {
         ) : null}
       </ScrollView>
     </Screen>
+  );
+}
+
+export default function JoiningPack() {
+  return (
+    <ProGate feature="JOINING_PACK" title="The joining pack">
+      <JoiningPackInner />
+    </ProGate>
   );
 }

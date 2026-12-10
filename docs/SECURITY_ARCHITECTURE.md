@@ -17,8 +17,8 @@ Passports, CDCs, CoCs, medical certificates, visas, the user's identity data (na
 | Data sent to third parties | Only RevenueCat (anonymous ID + receipts). No analytics, ads or cloud OCR in v1. | 9 | Not started |
 | Sensitive data in logs | Logger strips document numbers and names; `audit_events` stores IDs only | 2 | Not started |
 | Weak backup passphrase | Minimum length and strength meter; KDF (PBKDF2-SHA256, ≥600k iterations, or the platform equivalent), to be reviewed | 9 | Not started |
-| Tampering with subscription state | RevenueCat server-validated entitlements; local cache only grants a time-limited grace period | 9 | Not started |
-| Subscription lapse locking users out of their own data | View and export of existing documents are always free (brief §18) | 9 | Not started |
+| Tampering with subscription state | RevenueCat server-validated entitlements; local cache only grants a 7-day offline grace period | 9 | Implemented, rules tested |
+| Subscription lapse locking users out of their own data | View, share, backup, restore and delete are always free (brief §18) | 9 | Tested |
 
 ## Key management
 | Key | Generated | Stored | Used for |

@@ -7,6 +7,7 @@ import { loadSampleData, wipeUserData } from '@/src/data/seed';
 import { destroyFileKey } from '@/src/security/expoCipher';
 import { wipePlaintextCache, wipeVaultFiles } from '@/src/services/expoBlobStore';
 import { useAppData } from '@/src/data/useAppData';
+import { clearPin } from '@/src/security/lockStore';
 import { clearReminders, ensurePermission } from '@/src/services/notifications';
 import { syncReminders } from '@/src/services/reminderSync';
 import { rankLabel, labelOf, DEPARTMENTS, ADMINISTRATIONS } from '@/src/domain/profile/options';
@@ -44,6 +45,7 @@ export default function SettingsScreen() {
           style: 'destructive',
           onPress: async () => {
             await clearReminders();
+            await clearPin();
             await wipeUserData(db);
             wipeVaultFiles();
             wipePlaintextCache();
@@ -82,6 +84,11 @@ export default function SettingsScreen() {
             Reg. I/1; MS (STCW) Rules 2014, Rule 4(31)). Flat 30-day divides the total days by 30. Calendar days are always shown
             separately.
           </Text>
+        </Card>
+
+        <Card title="Security and backup">
+          <Text muted variant="caption">Encryption status, app lock, privacy screen, and encrypted backup and restore.</Text>
+          <Button kind="secondary" label="Security and backup" onPress={() => router.push('/security')} />
         </Card>
 
         <Card title="Expiry reminders">

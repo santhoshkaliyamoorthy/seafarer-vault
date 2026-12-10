@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 10 Dec 2026 (end of Phase 8). Status scale: Not started · In progress · Implemented · Tested · Verified · Blocked · Ready for release. "Tested" means automated tests ran and passed here. Device testing is tracked separately.
+Updated: 10 Dec 2026 (end of Phase 9). Status scale: Not started · In progress · Implemented · Tested · Verified · Blocked · Ready for release. "Tested" means automated tests ran and passed here. Device testing is tracked separately.
 
 ## Audit of the existing prototype (v0.1.0, commit 74aa472)
 | Area | What exists | Reuse? |
@@ -34,9 +34,9 @@ Updated: 10 Dec 2026 (end of Phase 8). Status scale: Not started · In progress 
 | 16 | Joining readiness (valid through contract end; ready / expires on board / expired / missing; editable list) | 7 | Tested (logic); screen not yet run on a device |
 | 17 | Local expiry reminders (expo-notifications, opt-in, no numbers on lock screen, capped at 60) and .ics export (RFC 5545) | 7 | Schedule and .ics tested; notification delivery needs a device test |
 | 18 | Joining-pack PDF: choose and order documents (pre-selected from the joining list), cover, index with page numbers, footer, optional watermark, hide numbers on cover/index, size presets with a large-file warning, share after confirmation, temp file deleted | 8 | PDF builder and assembly tested (pdf-lib in Node); image resizing and sharing need a device test |
-| 19 | SQLCipher, biometrics, PIN, auto-lock, privacy screen | 9 | Not started |
-| 20 | Encrypted backup, restore, export, full delete | 9 | Not started |
-| 21 | Subscriptions (RevenueCat) and paywall | 9 | Not started; account creation needs approval |
+| 19 | SQLCipher (random raw key in Keychain/Keystore, cipher_version check, one-time conversion of older plaintext DBs), app lock with biometrics + PIN (scrypt hash, back-off), auto-lock, privacy screen | 9 | Implemented; lock rules and key handling tested. SQLCipher, biometrics and the privacy screen need a device test |
+| 20 | Encrypted backup (.svbackup: scrypt + AES-256-GCM per section), restore (all-or-nothing, untrusted input), full delete (also clears PIN and reminders) | 9 | Tested (real SQLite, AES-GCM, scrypt); file picking and sharing need a device test |
+| 21 | Subscriptions (RevenueCat): entitlement rules, offline grace, paywall with real store prices, restore, manage; inert without keys | 9 | Rules tested. **Blocked** for live use: RevenueCat account, store products and the Free/Pro split need owner sign-off |
 | 22 | E2E, accessibility, performance | 10 | Not started |
 | 23 | Play internal test / TestFlight | 11 | Blocked: developer accounts |
 | 24 | Legal drafts, marketing kit | 12 | Not started |

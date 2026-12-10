@@ -19,6 +19,10 @@ export interface AppSettings {
   bufferDays: number;
   /** Categories required for joining; null = default list for the department. */
   joiningList: string[] | null;
+  /** Ask for biometrics or PIN on launch and after autoLockSeconds in the background. */
+  appLock: boolean;
+  /** Block screenshots (Android) and blur the app switcher (iOS). */
+  privacyScreen: boolean;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -32,6 +36,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   leadDays: {},
   bufferDays: 14,
   joiningList: null,
+  appLock: false,
+  privacyScreen: true,
 };
 
 export async function getSettings(db: SQLiteDatabase): Promise<AppSettings> {

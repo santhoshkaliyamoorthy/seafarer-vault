@@ -2,6 +2,17 @@
 
 Only results that were actually executed are recorded here.
 
+## Run 2026-12-10 (Phase 9, branch develop)
+| Suite | Total | Passed | Failed | Skipped |
+|---|---|---|---|---|
+| src/domain (… plus **entitlement rules**) | 157 | 157 | 0 | 0 |
+| src/data | 25 | 25 | 0 | 0 |
+| src/services (… plus **backup/restore**: round trip across devices, wrong passphrase, tampering, crafted manifest, malformed files) | 44 | 44 | 0 | 0 |
+| src/security (**PIN rules, back-off, auto-lock timing, database key pragma**) | 13 | 13 | 0 | 0 |
+| **Total** | **239** | **239** | **0** | **0** |
+
+`tsc --noEmit` clean; Android JS bundle built; `expo config` shows Face ID and biometric permissions. Not run on a device: SQLCipher, biometrics, privacy screen, RevenueCat purchases.
+
 ## Run 2026-12-10 (Phase 8, branch develop)
 | Suite | Total | Passed | Failed | Skipped |
 |---|---|---|---|---|

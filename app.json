@@ -45,14 +45,25 @@
         }
       ],
       "expo-secure-store",
-      "expo-sqlite",
+      [
+        "expo-sqlite",
+        {
+          "useSQLCipher": true
+        }
+      ],
       [
         "react-native-document-scanner-plugin",
         {
           "cameraPermission": "SeafarerVault uses the camera to photograph your certificates and CDC pages. Photos are encrypted and stay on this phone."
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "SeafarerVault uses Face ID to unlock your documents."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

@@ -15,6 +15,7 @@ import { DOCUMENT_CATEGORIES } from '@/src/domain/vault/categories';
 import { Badge, Button, Card, ProgressBar, Screen, Skeleton, styles, Text } from '@/src/ui/components';
 import { Choices, Field } from '@/src/ui/form';
 import { spacing, useTheme } from '@/src/ui/theme';
+import { ProGate } from '@/src/ui/ProGate';
 
 const catLabel = (c: string) => DOCUMENT_CATEGORIES.find((x) => x.code === c)?.label ?? c;
 const STATE: Record<ReadinessState, { label: string; tone: 'ok' | 'warn' | 'danger' }> = {
@@ -25,7 +26,7 @@ const STATE: Record<ReadinessState, { label: string; tone: 'ok' | 'warn' | 'dang
 };
 const KIND = { EXPIRY: 'expires', REVALIDATION: 'revalidation due', REFRESHER: 'refresher due' } as const;
 
-export default function Planner() {
+function PlannerInner() {
   const db = useSQLiteContext();
   const { colors } = useTheme();
   const { data, loading, reload } = useAppData();
@@ -122,5 +123,13 @@ export default function Planner() {
         </Card>
       </ScrollView>
     </Screen>
+  );
+}
+
+export default function Planner() {
+  return (
+    <ProGate feature="RENEWAL_PLANNER" title="The renewal planner">
+      <PlannerInner />
+    </ProGate>
   );
 }

@@ -13,6 +13,7 @@ import { vaultService } from '@/src/services/vault';
 import { Badge, Button, Card, Screen, Skeleton, Text } from '@/src/ui/components';
 import { emptyService, ServiceForm, type ServiceFormValue } from '@/src/ui/ServiceForm';
 import { spacing, useTheme } from '@/src/ui/theme';
+import { ProGate } from '@/src/ui/ProGate';
 
 const readBytes = (uri: string) => new File(uri).bytes();
 
@@ -27,7 +28,7 @@ function deleteScanFiles(uris: string[]) {
   }
 }
 
-export default function ScanService() {
+function ScanServiceInner() {
   const db = useSQLiteContext();
   const { colors } = useTheme();
   const [base, setBase] = useState<ServiceFormValue | null>(null);
@@ -126,5 +127,13 @@ export default function ScanService() {
         }}
       />
     </Screen>
+  );
+}
+
+export default function ScanService() {
+  return (
+    <ProGate feature="OCR_SCAN" title="Scanning">
+      <ScanServiceInner />
+    </ProGate>
   );
 }

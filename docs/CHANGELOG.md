@@ -1,6 +1,14 @@
 # Changelog
 
 ## [Unreleased], develop branch
+### Phase 9 (10 Dec 2026)
+- Database encryption with SQLCipher (expo-sqlite `useSQLCipher`). The 256-bit key is random and kept in the Keychain/Keystore; `PRAGMA cipher_version` is checked and shown in Security. A database from an earlier unencrypted build is converted with `sqlcipher_export` on first launch.
+- App lock: PIN (4–8 digits, weak PINs refused, scrypt hash in secure storage, back-off after 5 wrong tries) plus Face ID / fingerprint; locks at launch and after 0, 1 or 5 minutes in the background.
+- Privacy screen (on by default): blocks screenshots on Android and blurs the app switcher on iOS.
+- Encrypted backup and restore: one `.svbackup` file, passphrase of 10+ characters, scrypt (N=2^15) and AES-256-GCM. Restore checks the whole file before changing anything, accepts only known tables and columns, and re-encrypts files under the phone's key.
+- Subscriptions with RevenueCat: Pro gates scanning, the joining pack and the renewal planner (proposal). Documents, sea time, reminders, backup, sharing and career checks stay free. Builds without RevenueCat keys gate nothing and show no paywall.
+- "Delete all data" also removes the PIN and scheduled reminders.
+
 ### Phase 8 (10 Dec 2026)
 - Joining pack (from Home and the planner): pick and reorder documents, starting from your joining list. Builds one PDF on the phone with a cover, an index (document, number or "Hidden", valid until, first page), each document's front, back, pages and PDFs, a page footer, and an optional diagonal watermark.
 - Images are resized and compressed (Email: 1600 px, or High quality: 2400 px); HEIC is converted to JPEG. Large files get a warning.

@@ -2,14 +2,16 @@ import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider, type SQLiteDatabase } from 'expo-sqlite';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import 'react-native-reanimated';
 
 import { syncRulePack } from '@/src/data/repositories/rulesRepo';
 import { DATABASE_NAME, migrateDbIfNeeded } from '@/src/data/schema';
 import { RULE_PACKS } from '@/src/domain/rules/pathways';
+import { applyDbKey, encryptExistingDatabase, getOrCreateDbKeyHex } from '@/src/security/dbEncryption';
 import { wipePlaintextCache } from '@/src/services/expoBlobStore';
+import { LockGate } from '@/src/ui/LockGate';
 import { darkColors, lightColors, useTheme } from '@/src/ui/theme';
 
 export {
@@ -32,9 +34,19 @@ export default function RootLayout() {
     if (error) throw error;
   }, [error]);
 
+  // Database key from the Keychain/Keystore; an older unencrypted database is converted first.
+  const [dbKey, setDbKey] = useState<string | null>(null);
   useEffect(() => {
-    if (loaded) SplashScreen.hideAsync();
-  }, [loaded]);
+    (async () => {
+      const hex = await getOrCreateDbKeyHex();
+      await encryptExistingDatabase(DATABASE_NAME, hex).catch(() => 'UNAVAILABLE');
+      setDbKey(hex);
+    })();
+  }, []);
+
+  useEffect(() => {
+    if (loaded && dbKey) SplashScreen.hideAsync();
+  }, [loaded, dbKey]);
 
   // Decrypted temp files (shares) never outlive the session: wipe at launch and on background.
   useEffect(() => {
@@ -45,16 +57,19 @@ export default function RootLayout() {
     return () => sub.remove();
   }, []);
 
-  if (!loaded) return null;
+  if (!loaded || !dbKey) return null;
 
   return (
-    <SQLiteProvider databaseName={DATABASE_NAME} onInit={initDatabase}>
-      <RootLayoutNav />
+    <SQLiteProvider databaseName={DATABASE_NAME} onInit={(db) => initDatabase(db, dbKey)}>
+      <LockGate>
+        <RootLayoutNav />
+      </LockGate>
     </SQLiteProvider>
   );
 }
 
-async function initDatabase(db: SQLiteDatabase) {
+async function initDatabase(db: SQLiteDatabase, keyHex: string) {
+  await applyDbKey(db, keyHex); // must be the first statement
   await migrateDbIfNeeded(db);
   for (const pack of Object.values(RULE_PACKS)) await syncRulePack(db, pack);
 }
