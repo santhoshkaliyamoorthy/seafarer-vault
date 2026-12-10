@@ -1,0 +1,49 @@
+# Project status
+
+Updated: 10 Dec 2026 (end of Phase 1). Status scale: Not started · In progress · Implemented · Tested · Verified · Blocked · Ready for release. "Tested" means automated tests ran and passed here. Device testing is tracked separately.
+
+## Audit of the existing prototype (v0.1.0, commit 74aa472)
+| Area | What exists | Reuse? |
+|---|---|---|
+| Sea-time engine (`src/engine/seaTimeEngine.ts`) | Calendar + flat-30 counting, overlap merge, leap years, month ends; Chief Mate FG, Master FG (pro-rata C/O reduction), tanker DCE and revalidation; 52 tests | **Yes**: becomes the core of Phase 4/6. Needs ongoing contracts, duplicates, administration conventions and rule metadata. |
+| Rules config (`rules.config.ts`) | Values with source comments | **Yes**: converted to rule packs with full metadata (Phase 6) |
+| DB (`src/db`) | 4 tables, user_version migrations, seed, mappers, node:sqlite test harness | Migration runner and test harness: **yes**. Tables are replaced by schema v2 (ADR-3). |
+| Expiry (`src/lib/expiry.ts`) | Status thresholds | **Yes**. Extended with validity kinds (lifetime, no expiry). |
+| UI | Expo tabs template, 4 tabs, simple components | Replaced by the design system and 5 tabs (Phase 2) |
+| Dependencies | Expo SDK 58.1 (latest stable), RN 0.88, expo-sqlite, jest-expo | Up to date. No unused third-party packages. |
+| Git | `main` (prototype), `backup/phase0-prototype`, `develop` (active) | |
+
+## Feature status
+| # | Feature | Phase | Status |
+|---|---|---|---|
+| 1 | Project docs (15) | 1 | Implemented |
+| 2 | Design system, light/dark, 5-tab nav | 2 | Not started |
+| 3 | Onboarding (skippable) | 2 | Not started |
+| 4 | Normalised DB schema v2 | 2 | Not started |
+| 5 | Dashboard with quick actions | 2/7 | Not started |
+| 6 | Vault: 27 categories, CRUD, images, PDFs, search, archive, history | 3 | Not started |
+| 7 | Attachment encryption | 3 | Not started |
+| 8 | Sea-time v1 (calendar/flat-30, overlaps, leap years) | 0 | Tested |
+| 9 | Sea-time v2 (vessels, multiple CDCs, ongoing, duplicates, breakdown, ETA) | 4 | Not started |
+| 10 | Document scanning + OCR with confirmation | 5 | Not started |
+| 11 | Rule packs with metadata; Verification-required outcome | 6 | Not started |
+| 12 | Deck: Chief Mate FG, Master FG | 0/6 | Tested (rules verified) |
+| 13 | Tanker DCE + revalidation | 0/6 | Tested (rules verified) |
+| 14 | Deck Cadet to 2/M; engine, ETO and rating pathways | 6 | Blocked until rules are verified |
+| 15 | Renewal planner | 7 | Not started |
+| 16 | Joining readiness | 7 | Not started |
+| 17 | Calendar, local notifications, .ics export | 7 | Not started |
+| 18 | Joining-pack PDF | 8 | Not started |
+| 19 | SQLCipher, biometrics, PIN, auto-lock, privacy screen | 9 | Not started |
+| 20 | Encrypted backup, restore, export, full delete | 9 | Not started |
+| 21 | Subscriptions (RevenueCat) and paywall | 9 | Not started; account creation needs approval |
+| 22 | E2E, accessibility, performance | 10 | Not started |
+| 23 | Play internal test / TestFlight | 11 | Blocked: developer accounts |
+| 24 | Legal drafts, marketing kit | 12 | Not started |
+
+## Blockers
+1. GitHub is not connected, so the repo is handed over as a zip.
+2. Apple Developer (organisation) and Google Play Console accounts.
+3. Expo account for EAS.
+4. Official sources for the engine, ETO, rating and cadet pathways.
+5. Device or simulator access for native testing (Mac mini).

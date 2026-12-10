@@ -1,4 +1,6 @@
-# Seafarer Vault
+# SeafarerVault
+
+By CLAXEAIQ PRIVATE LIMITED. Status: in development (see `docs/PROJECT_STATUS.md`). Eligibility results are advisory only and must be confirmed by the issuing administration. The app is not approved by or affiliated with DG Shipping or IMO.
 
 Offline-first Expo (SDK 58) app for Indian seafarers: a document vault, a sea-service log, and CoC / DCE eligibility based on the MS (STCW for Seafarers) Rules 2014 and DGS Circular 43 of 2025.
 
@@ -29,7 +31,9 @@ src/db/
   useAppData.ts           Hook that loads all tables and reloads when a screen gains focus
 src/lib/expiry.ts         Expiry status thresholds (30 / 90 / 180 days)
 src/ui/components.tsx     Card, ProgressBar, Badge, EligibilityCard, Segmented
-docs/RULES_AUDIT.md       Which rules are verified, corrected or unverified, and their sources
+docs/                     ARCHITECTURE, DEVELOPMENT_PLAN, PROJECT_STATUS, DATABASE_SCHEMA, SECURITY_ARCHITECTURE,
+                          REGULATORY_RULES_REGISTER, DATA_PRIVACY_REGISTER, TEST_REPORT, KNOWN_LIMITATIONS,
+                          DEPLOYMENT_ANDROID, DEPLOYMENT_IOS, RELEASE_CHECKLIST, CHANGELOG, COST_REGISTER, RULES_AUDIT
 ```
 
 ## Changing a rule
