@@ -1,6 +1,12 @@
 # Changelog
 
 ## [Unreleased], develop branch
+### Phase 11 preparation (10 Dec 2026)
+- `eas.json` with development, preview and production profiles; production submits to the Play internal track as a draft. Remote version source with auto-increment.
+- expo-dev-client added for device testing.
+- iOS privacy manifest (required-reason APIs, no tracking). Android audio and location permissions blocked.
+- Deployment guides rewritten with current store requirements (Play target API 36; Xcode 26 / iOS 26 SDK) and step-by-step commands. No builds or submissions made: accounts are not set up.
+
 ### Phase 10 (10 Dec 2026)
 - ESLint (eslint-config-expo) set up and clean; `npm run lint`. Fixed: state set inside an effect on the joining-pack screen, unescaped apostrophes, an unused import, and a namespace import the linter could not resolve.
 - Performance tests with budgets on synthetic data larger than a real career (300 contracts, 1000–2000 documents, 40-document pack).
