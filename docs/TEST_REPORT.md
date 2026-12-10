@@ -2,6 +2,16 @@
 
 Only results that were actually executed are recorded here.
 
+## Run 2026-12-10 (Phase 7, branch develop)
+| Suite | Total | Passed | Failed | Skipped |
+|---|---|---|---|---|
+| src/domain (engine, analysis, OCR, rules, **renewal planner, joining readiness, reminder schedule, .ics**) | 148 | 148 | 0 | 0 |
+| src/data | 25 | 25 | 0 | 0 |
+| src/services | 37 | 37 | 0 | 0 |
+| **Total** | **210** | **210** | **0** | **0** |
+
+`tsc --noEmit` clean; Android JS bundle built. Not run: notification delivery and calendar import on a device.
+
 ## Run 2026-12-10 (Phase 6, branch develop)
 | Suite | Total | Passed | Failed | Skipped |
 |---|---|---|---|---|

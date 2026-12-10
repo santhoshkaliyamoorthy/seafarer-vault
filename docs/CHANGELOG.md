@@ -1,6 +1,12 @@
 # Changelog
 
 ## [Unreleased], develop branch
+### Phase 7 (10 Dec 2026)
+- Renewals and joining screen (from Home and Settings): joining date and contract length, readiness checklist valid to the end of the contract, and a renewal plan with start-by dates, critical path and "start now" flags.
+- Lead times and the buffer are planning assumptions, shown as such and stored as settings. Lifetime and no-expiry documents never get a renewal task.
+- Calendar export: an .ics file with a "start renewal" and a "due" all-day event per task, shared through the system sheet and deleted afterwards.
+- Expiry reminders: off by default; turning them on asks for permission. Scheduled locally at 9 am on each reminder day (180, 120, 90, 60, 30, 15, 7, 1, 0 days). Text never includes certificate numbers. Re-synced whenever Home is shown; cleared by "Delete all data".
+
 ### Phase 6 (10 Dec 2026)
 - Rule packs: each rule carries authority, jurisdiction, reference, source URL, effective date, last-verified date, version and status. Packs are stored by version in `rule_versions` / `qualification_rules`, and assessments record the rule version used (no personal details).
 - Pathways for every department: Deck Cadet to Second Mate, Chief Mate, Master, MEO Class IV, II and I, ETO, and deck and engine watch ratings. Able Seafarer Deck/Engine are unverified and give no verdict.

@@ -7,6 +7,8 @@ import { loadSampleData, wipeUserData } from '@/src/data/seed';
 import { destroyFileKey } from '@/src/security/expoCipher';
 import { wipePlaintextCache, wipeVaultFiles } from '@/src/services/expoBlobStore';
 import { useAppData } from '@/src/data/useAppData';
+import { clearReminders, ensurePermission } from '@/src/services/notifications';
+import { syncReminders } from '@/src/services/reminderSync';
 import { rankLabel, labelOf, DEPARTMENTS, ADMINISTRATIONS } from '@/src/domain/profile/options';
 import { RULES, type DurationMethod } from '@/src/domain/seatime/rules.config';
 import { Button, Card, Screen, Segmented, styles, Text } from '@/src/ui/components';
@@ -21,6 +23,16 @@ export default function SettingsScreen() {
     await reload();
   }
 
+  async function setReminders(v: 'on' | 'off') {
+    if (v === 'on' && !(await ensurePermission())) {
+      Alert.alert('Notifications are off', 'Allow notifications for SeafarerVault in your phone settings to get expiry reminders.');
+      return;
+    }
+    await setSetting(db, 'remindersEnabled', v === 'on');
+    await syncReminders(db);
+    await reload();
+  }
+
   function confirmWipe() {
     Alert.alert(
       'Delete all data?',
@@ -31,6 +43,7 @@ export default function SettingsScreen() {
           text: 'Delete everything',
           style: 'destructive',
           onPress: async () => {
+            await clearReminders();
             await wipeUserData(db);
             wipeVaultFiles();
             wipePlaintextCache();
@@ -69,6 +82,23 @@ export default function SettingsScreen() {
             Reg. I/1; MS (STCW) Rules 2014, Rule 4(31)). Flat 30-day divides the total days by 30. Calendar days are always shown
             separately.
           </Text>
+        </Card>
+
+        <Card title="Expiry reminders">
+          <Segmented<'on' | 'off'>
+            label="Expiry reminders"
+            value={data.settings.remindersEnabled ? 'on' : 'off'}
+            onChange={setReminders}
+            options={[
+              { value: 'on', label: 'On' },
+              { value: 'off', label: 'Off' },
+            ]}
+          />
+          <Text muted variant="caption">
+            Reminders {data.settings.reminderOffsets.join(', ')} days before a document expires, at 9 am. They are scheduled on this phone only and
+            never show certificate numbers. Your phone may delay or drop them, so check the Home tab too.
+          </Text>
+          <Button kind="secondary" label="Renewals and joining" onPress={() => router.push('/planner')} />
         </Card>
 
         <Card title="About">

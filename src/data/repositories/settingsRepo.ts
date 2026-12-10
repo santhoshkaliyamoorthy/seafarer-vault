@@ -9,6 +9,16 @@ export interface AppSettings {
   /** Days before expiry for reminders (brief §10 defaults). */
   reminderOffsets: number[];
   autoLockSeconds: number;
+  /** Local expiry reminders. Off until the user turns them on and grants permission. */
+  remindersEnabled: boolean;
+  /** Planned joining date and contract length for readiness checks. */
+  joiningDate: string | null;
+  contractMonths: number;
+  /** Per-category renewal lead days overriding the planning defaults. */
+  leadDays: Record<string, number>;
+  bufferDays: number;
+  /** Categories required for joining; null = default list for the department. */
+  joiningList: string[] | null;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -16,6 +26,12 @@ export const DEFAULT_SETTINGS: AppSettings = {
   themePreference: 'system',
   reminderOffsets: [180, 120, 90, 60, 30, 15, 7, 1, 0],
   autoLockSeconds: 60,
+  remindersEnabled: false,
+  joiningDate: null,
+  contractMonths: 6,
+  leadDays: {},
+  bufferDays: 14,
+  joiningList: null,
 };
 
 export async function getSettings(db: SQLiteDatabase): Promise<AppSettings> {

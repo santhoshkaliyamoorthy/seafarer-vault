@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 10 Dec 2026 (end of Phase 6). Status scale: Not started · In progress · Implemented · Tested · Verified · Blocked · Ready for release. "Tested" means automated tests ran and passed here. Device testing is tracked separately.
+Updated: 10 Dec 2026 (end of Phase 7). Status scale: Not started · In progress · Implemented · Tested · Verified · Blocked · Ready for release. "Tested" means automated tests ran and passed here. Device testing is tracked separately.
 
 ## Audit of the existing prototype (v0.1.0, commit 74aa472)
 | Area | What exists | Reuse? |
@@ -30,9 +30,9 @@ Updated: 10 Dec 2026 (end of Phase 6). Status scale: Not started · In progress 
 | 12 | Deck: Chief Mate FG, Master FG | 0/6 | Tested (rules verified) |
 | 13 | Tanker DCE + revalidation | 0/6 | Tested (rules verified) |
 | 14 | Deck Cadet to 2/M (Rule 20); MEO IV, II, I (Rules 35–37); ETO (Rule 48); NWR and ERWR ratings (Rules 33, 46) | 6 | Tested. Rules read from the official 2014 text on 10 Dec 2026; owner review recommended. MEO IV and ETO always return Verification required (workshop time can't be counted). AB Deck/Engine (Rules 34, 47) stay UNVERIFIED. |
-| 15 | Renewal planner | 7 | Not started |
-| 16 | Joining readiness | 7 | Not started |
-| 17 | Calendar, local notifications, .ics export | 7 | Not started |
+| 15 | Renewal planner (backward scheduling from due dates, editable lead times and buffer, visa→passport dependency, critical path, late flags, tasks during the contract) | 7 | Tested (logic); screen not yet run on a device |
+| 16 | Joining readiness (valid through contract end; ready / expires on board / expired / missing; editable list) | 7 | Tested (logic); screen not yet run on a device |
+| 17 | Local expiry reminders (expo-notifications, opt-in, no numbers on lock screen, capped at 60) and .ics export (RFC 5545) | 7 | Schedule and .ics tested; notification delivery needs a device test |
 | 18 | Joining-pack PDF | 8 | Not started |
 | 19 | SQLCipher, biometrics, PIN, auto-lock, privacy screen | 9 | Not started |
 | 20 | Encrypted backup, restore, export, full delete | 9 | Not started |
