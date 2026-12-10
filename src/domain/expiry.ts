@@ -1,4 +1,4 @@
-import { toDayNumber, type ISODate } from '@/src/engine/seaTimeEngine';
+import { toDayNumber, type ISODate } from '@/src/domain/seatime/seaTimeEngine';
 
 export type ExpiryStatus = 'EXPIRED' | 'DUE_30' | 'DUE_90' | 'DUE_180' | 'OK' | 'NO_EXPIRY';
 

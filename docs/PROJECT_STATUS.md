@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 10 Dec 2026 (end of Phase 1). Status scale: Not started · In progress · Implemented · Tested · Verified · Blocked · Ready for release. "Tested" means automated tests ran and passed here. Device testing is tracked separately.
+Updated: 10 Dec 2026 (end of Phase 2). Status scale: Not started · In progress · Implemented · Tested · Verified · Blocked · Ready for release. "Tested" means automated tests ran and passed here. Device testing is tracked separately.
 
 ## Audit of the existing prototype (v0.1.0, commit 74aa472)
 | Area | What exists | Reuse? |
@@ -17,10 +17,10 @@ Updated: 10 Dec 2026 (end of Phase 1). Status scale: Not started · In progress 
 | # | Feature | Phase | Status |
 |---|---|---|---|
 | 1 | Project docs (15) | 1 | Implemented |
-| 2 | Design system, light/dark, 5-tab nav | 2 | Not started |
-| 3 | Onboarding (skippable) | 2 | Not started |
-| 4 | Normalised DB schema v2 | 2 | Not started |
-| 5 | Dashboard with quick actions | 2/7 | Not started |
+| 2 | Design system, light/dark, 5-tab nav | 2 | Implemented (no device run yet) |
+| 3 | Onboarding (skippable) | 2 | Implemented (no device run yet); profile save tested |
+| 4 | Normalised DB schema v2 (23 tables, FK, checks, indexes) | 2 | Tested (real SQLite in Jest, incl. v1 to v2 upgrade) |
+| 5 | Dashboard (totals, verified/unverified, expiring, overdue, medical, active contract) | 2/7 | Implemented; summary logic tested. Quick actions show only working features. |
 | 6 | Vault: 27 categories, CRUD, images, PDFs, search, archive, history | 3 | Not started |
 | 7 | Attachment encryption | 3 | Not started |
 | 8 | Sea-time v1 (calendar/flat-30, overlaps, leap years) | 0 | Tested |

@@ -1,58 +1,96 @@
+import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Pressable, ScrollView } from 'react-native';
+import { Alert, ScrollView } from 'react-native';
 
-import { Text } from '@/components/Themed';
-import { resetDemoData } from '@/src/db/seed';
-import { useAppData } from '@/src/db/useAppData';
-import { RULES, type DurationMethod } from '@/src/engine/rules.config';
-import { Card, palette, Segmented, styles } from '@/src/ui/components';
+import { setSetting } from '@/src/data/repositories/settingsRepo';
+import { loadSampleData, wipeUserData } from '@/src/data/seed';
+import { useAppData } from '@/src/data/useAppData';
+import { rankLabel, labelOf, DEPARTMENTS, ADMINISTRATIONS } from '@/src/domain/profile/options';
+import { RULES, type DurationMethod } from '@/src/domain/seatime/rules.config';
+import { Button, Card, Screen, Segmented, styles, Text } from '@/src/ui/components';
 
 export default function SettingsScreen() {
   const db = useSQLiteContext();
   const { data, reload } = useAppData();
-  const method = data.profile?.duration_method ?? RULES.duration.defaultMethod;
+  const p = data.profile;
 
   async function setMethod(m: DurationMethod) {
-    await db.runAsync(`UPDATE seafarer_profile SET duration_method = ?, updated_at = datetime('now') WHERE id = 1`, m);
+    await setSetting(db, 'durationMethod', m);
     await reload();
   }
 
-  async function reset() {
-    await resetDemoData(db);
-    await reload();
+  function confirmWipe() {
+    Alert.alert(
+      'Delete all data?',
+      'This permanently deletes your profile, documents and sea service from this phone. It cannot be undone, and there is no copy in the cloud.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete everything',
+          style: 'destructive',
+          onPress: async () => {
+            await wipeUserData(db);
+            router.replace('/onboarding');
+          },
+        },
+      ],
+    );
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.screen}>
-      <Card title="Month counting">
-        <Segmented<DurationMethod>
-          value={method}
-          onChange={setMethod}
-          options={[
-            { value: 'CALENDAR', label: 'STCW calendar' },
-            { value: 'FLAT_30', label: 'Flat 30-day' },
-          ]}
-        />
-        <Text style={styles.muted}>
-          STCW calendar counts whole calendar months per contract, then pools leftover days at 30 to a month (STCW Reg. I/1, MS
-          (STCW) Rules 2014 Rule 4(31)). Flat 30-day divides total days by 30. Eligibility checks use the method chosen here.
-        </Text>
-      </Card>
+    <Screen>
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <Card title="Profile">
+          <Text>{p?.full_name ?? 'Name not set'}</Text>
+          <Text muted>
+            {[labelOf(DEPARTMENTS, p?.department), rankLabel(p?.current_rank), labelOf(ADMINISTRATIONS, p?.administration)].filter(Boolean).join(' · ') ||
+              'Department and rank not set'}
+          </Text>
+          <Button kind="secondary" label="Edit profile" onPress={() => router.push('/onboarding')} />
+        </Card>
 
-      <Card title="Rules">
-        <Text style={styles.muted}>Rule set {RULES.version}, based on MS (STCW for Seafarers) Rules 2014 and DGS Circular 43 of 2025.</Text>
-        <Text style={styles.muted}>
-          C/O reduction needs Chief Mate CoC: {RULES.masterFG.chiefOfficerReduction.requireChiefMateCocHeld ? 'yes' : 'no'} · Count only
-          DGS-verified service: {RULES.verification.countOnlyDgsVerified ? 'yes' : 'no'}
-        </Text>
-      </Card>
+        <Card title="Month counting">
+          <Segmented<DurationMethod>
+            label="Month counting method"
+            value={data.settings.durationMethod}
+            onChange={setMethod}
+            options={[
+              { value: 'CALENDAR', label: 'STCW calendar' },
+              { value: 'FLAT_30', label: 'Flat 30-day' },
+            ]}
+          />
+          <Text muted variant="caption">
+            STCW calendar counts whole calendar months for each contract, then adds up the leftover days at 30 days to a month (STCW
+            Reg. I/1; MS (STCW) Rules 2014, Rule 4(31)). Flat 30-day divides the total days by 30. Calendar days are always shown
+            separately.
+          </Text>
+        </Card>
 
-      <Card title="Demo data">
-        <Pressable onPress={reset} accessibilityRole="button">
-          <Text style={{ color: palette.bad, fontWeight: '600' }}>Reset to demo data</Text>
-        </Pressable>
-        <Text style={styles.muted}>Deletes everything on this device and reloads the sample seafarer.</Text>
-      </Card>
-    </ScrollView>
+        <Card title="About">
+          <Text muted variant="caption">
+            SeafarerVault by CLAXEAIQ PRIVATE LIMITED. Rule set {RULES.version}. Eligibility results are advisory and must be confirmed by
+            your issuing administration. Not approved by or affiliated with DG Shipping or IMO.
+          </Text>
+        </Card>
+
+        <Card title="Your data">
+          <Text muted variant="caption">Your data is stored only on this phone. Deleting it removes it permanently.</Text>
+          <Button kind="danger" label="Delete all data" onPress={confirmWipe} />
+        </Card>
+
+        {__DEV__ ? (
+          <Card title="Developer">
+            <Button
+              kind="secondary"
+              label="Load synthetic sample data"
+              onPress={async () => {
+                await loadSampleData(db);
+                await reload();
+              }}
+            />
+          </Card>
+        ) : null}
+      </ScrollView>
+    </Screen>
   );
 }

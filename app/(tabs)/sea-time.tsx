@@ -1,102 +1,75 @@
 import { useMemo } from 'react';
-import { ActivityIndicator, ScrollView, View as RNView } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
-import { Text } from '@/components/Themed';
-import { toQualifications, toSeaServiceLog } from '@/src/db/mappers';
-import { useAppData } from '@/src/db/useAppData';
-import {
-  calculateStcwDuration,
-  checkChiefMateFgEligibility,
-  checkMasterFgEligibility,
-  checkTankerDceEligibility,
-  checkTankerDceRevalidation,
-} from '@/src/engine/seaTimeEngine';
-import { todayIso } from '@/src/lib/expiry';
-import { Badge, Card, EligibilityCard, styles } from '@/src/ui/components';
-
-const RANK_LABELS: Record<string, string> = {
-  MASTER: 'Master',
-  CHIEF_OFFICER: 'C/O',
-  SECOND_OFFICER: '2/O',
-  THIRD_OFFICER: '3/O',
-  JUNIOR_OFFICER: 'J/O',
-  DECK_CADET: 'Cadet',
-  SUPERNUMERARY_TRAINEE: 'Supernumerary',
-  OTHER: 'Other',
-};
+import { useAppData } from '@/src/data/useAppData';
+import { todayIso } from '@/src/domain/expiry';
+import { rankLabel } from '@/src/domain/profile/options';
+import { calculateStcwDuration } from '@/src/domain/seatime/seaTimeEngine';
+import { Badge, Card, EmptyState, Screen, Skeleton, styles, Text } from '@/src/ui/components';
+import { spacing, useTheme } from '@/src/ui/theme';
 
 export default function SeaTimeScreen() {
   const { data, loading } = useAppData();
+  const { colors } = useTheme();
   const asOf = todayIso();
 
-  const view = useMemo(() => {
-    if (!data.profile) return null;
-    const q = toQualifications(data.documents);
-    const logs = data.logs.map(toSeaServiceLog);
-    const opts = { asOf, method: data.profile.duration_method };
-    const holdsCm = q.cocs.some((c) => c.grade === 'CHIEF_MATE_FG');
-    return {
-      total: calculateStcwDuration(logs.map((l) => ({ start: l.signOn, end: l.signOff }))),
-      next: holdsCm ? checkMasterFgEligibility(q, logs, opts) : checkChiefMateFgEligibility(q, logs, opts),
-      nextTitle: holdsCm ? 'Master (FG)' : 'Chief Mate (FG)',
-      dceOil: checkTankerDceEligibility('OIL', q, logs, opts),
-      dceChem: checkTankerDceEligibility('CHEMICAL', q, logs, opts),
-      dceGas: checkTankerDceEligibility('GAS', q, logs, opts),
-      revalOil: checkTankerDceRevalidation('OIL', q, logs, opts),
-    };
-  }, [data, asOf]);
+  const total = useMemo(
+    () => calculateStcwDuration(data.service.filter((s) => s.sign_on <= asOf).map((s) => ({ start: s.sign_on, end: s.sign_off && s.sign_off < asOf ? s.sign_off : asOf }))),
+    [data.service, asOf],
+  );
 
-  if (loading || !view) return <ActivityIndicator style={{ marginTop: 40 }} />;
-  const { total } = view;
+  if (loading) return <Skeleton />;
+  if (data.service.length === 0) {
+    return (
+      <Screen>
+        <EmptyState title="No sea service yet" body="Adding contracts by hand or from a CDC scan comes in the next update (Phase 4)." />
+      </Screen>
+    );
+  }
 
   return (
-    <ScrollView contentContainerStyle={styles.screen}>
-      <Card title="Total sea service">
-        <RNView style={styles.row}>
-          <RNView>
-            <Text style={styles.muted}>STCW calendar</Text>
-            <Text style={styles.big}>
-              {total.calendar.months}m {total.calendar.days}d
-            </Text>
-          </RNView>
-          <RNView>
-            <Text style={styles.muted}>Flat 30-day</Text>
-            <Text style={styles.big}>
-              {total.flat30.months}m {total.flat30.days}d
-            </Text>
-          </RNView>
-          <RNView>
-            <Text style={styles.muted}>Days</Text>
-            <Text style={styles.big}>{total.totalDays}</Text>
-          </RNView>
-        </RNView>
-        {total.overlapDays > 0 ? <Text style={styles.muted}>{total.overlapDays} overlapping day(s) counted once.</Text> : null}
-      </Card>
-
-      <EligibilityCard title={view.nextTitle} result={view.next} />
-      <EligibilityCard title="Advanced DCE: Oil" result={view.dceOil} />
-      <EligibilityCard title="Advanced DCE: Chemical" result={view.dceChem} />
-      <EligibilityCard title="Advanced DCE: Gas" result={view.dceGas} />
-      <EligibilityCard title="DCE revalidation: Oil" result={view.revalOil} />
-
-      <Card title={`Contracts (${data.logs.length})`}>
-        {data.logs.map((l) => {
-          const d = calculateStcwDuration([{ start: l.sign_on, end: l.sign_off }]);
-          return (
-            <RNView key={l.id} style={[styles.row, { paddingVertical: 6 }]}>
-              <RNView style={{ flex: 1 }}>
-                <Text>
-                  {l.vessel_name} · {RANK_LABELS[l.rank] ?? l.rank}
+    <Screen>
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <Card title="Total sea service">
+          <View style={[styles.row, { flexWrap: 'wrap' }]}>
+            {[
+              ['STCW calendar', `${total.calendar.months}m ${total.calendar.days}d`],
+              ['Flat 30-day', `${total.flat30.months}m ${total.flat30.days}d`],
+              ['Calendar days', String(total.totalDays)],
+            ].map(([k, v]) => (
+              <View key={k} style={{ minWidth: 96 }} accessible accessibilityLabel={`${k}: ${v}`}>
+                <Text muted variant="caption">
+                  {k}
                 </Text>
-                <Text style={styles.muted}>
-                  {l.sign_on} → {l.sign_off} · {d.calendar.months}m {d.calendar.days}d · {l.gross_tonnage.toLocaleString()} GT
-                </Text>
-              </RNView>
-              <Badge label={l.is_dgs_verified ? 'DGS verified' : 'Unverified'} tone={l.is_dgs_verified ? 'ok' : 'warn'} />
-            </RNView>
-          );
-        })}
-      </Card>
-    </ScrollView>
+                <Text variant="title">{v}</Text>
+              </View>
+            ))}
+          </View>
+          {total.overlapDays > 0 ? <Text muted variant="caption">{total.overlapDays} overlapping day(s) counted once.</Text> : null}
+        </Card>
+
+        <Card title={`Contracts (${data.service.length})`}>
+          {data.service.map((s) => {
+            const end = s.sign_off ?? asOf;
+            const d = s.sign_on <= end ? calculateStcwDuration([{ start: s.sign_on, end }]) : null;
+            return (
+              <View key={s.id} style={[styles.row, { paddingVertical: spacing.sm, borderBottomWidth: 0.5, borderBottomColor: colors.border }]}>
+                <View style={{ flex: 1 }}>
+                  <Text>
+                    {s.vessel_name} · {rankLabel(s.rank)}
+                  </Text>
+                  <Text muted variant="caption">
+                    {s.sign_on} → {s.sign_off ?? 'ongoing'}
+                    {d ? ` · ${d.calendar.months}m ${d.calendar.days}d` : ''}
+                    {s.gross_tonnage ? ` · ${s.gross_tonnage.toLocaleString()} GT` : ''}
+                  </Text>
+                </View>
+                <Badge label={s.is_dgs_verified ? 'DGS verified' : 'Unverified'} tone={s.is_dgs_verified ? 'ok' : 'warn'} />
+              </View>
+            );
+          })}
+        </Card>
+      </ScrollView>
+    </Screen>
   );
 }

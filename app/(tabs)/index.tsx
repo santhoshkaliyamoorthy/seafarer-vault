@@ -1,73 +1,111 @@
+import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { ActivityIndicator, ScrollView, View as RNView } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
-import { Text } from '@/components/Themed';
-import { toQualifications, toSeaServiceLog } from '@/src/db/mappers';
-import { useAppData } from '@/src/db/useAppData';
-import { checkMasterFgEligibility } from '@/src/engine/seaTimeEngine';
-import { expiryAlerts, todayIso } from '@/src/lib/expiry';
-import { Card, expiryBadge, fmtMonths, palette, ProgressBar, styles } from '@/src/ui/components';
+import { useAppData } from '@/src/data/useAppData';
+import { summarise } from '@/src/domain/dashboard';
+import { todayIso } from '@/src/domain/expiry';
+import { rankLabel } from '@/src/domain/profile/options';
+import type { StcwDuration } from '@/src/domain/seatime/seaTimeEngine';
+import { Badge, Button, Card, EmptyState, ExpiryBadge, Screen, Skeleton, styles, Text } from '@/src/ui/components';
+import { spacing } from '@/src/ui/theme';
 
-export default function DashboardScreen() {
-  const { data, loading } = useAppData();
+function Duration({ label, d, method }: { label: string; d: StcwDuration; method: 'CALENDAR' | 'FLAT_30' }) {
+  const b = method === 'CALENDAR' ? d.calendar : d.flat30;
+  return (
+    <View style={{ flex: 1, minWidth: 96 }} accessible accessibilityLabel={`${label}: ${b.months} months ${b.days} days, ${d.totalDays} calendar days`}>
+      <Text muted variant="caption">
+        {label}
+      </Text>
+      <Text variant="title">
+        {b.months}m {b.days}d
+      </Text>
+      <Text muted variant="caption">
+        {d.totalDays} days
+      </Text>
+    </View>
+  );
+}
+
+export default function HomeScreen() {
+  const { data, loading, error } = useAppData();
   const asOf = todayIso();
+  const s = useMemo(() => summarise(data.documents, data.service, asOf), [data, asOf]);
+  const method = data.settings.durationMethod;
 
-  const master = useMemo(() => {
-    if (!data.profile) return null;
-    return checkMasterFgEligibility(toQualifications(data.documents), data.logs.map(toSeaServiceLog), {
-      asOf,
-      method: data.profile.duration_method,
-    });
-  }, [data, asOf]);
+  if (loading) return <Skeleton lines={4} />;
+  if (error) return <EmptyState title="Couldn't load your data" body={`${error.message}. Close and reopen the app. Your data has not been changed.`} />;
 
-  const alerts = useMemo(() => expiryAlerts(data.documents, asOf), [data.documents, asOf]);
-
-  if (loading) return <ActivityIndicator style={{ marginTop: 40 }} />;
-
-  const total = master?.checks.find((c) => c.id === 'total');
+  const name = data.profile?.full_name;
+  const current = rankLabel(data.profile?.current_rank);
+  const target = rankLabel(data.profile?.target_rank);
 
   return (
-    <ScrollView contentContainerStyle={styles.screen}>
-      <Text style={styles.muted}>
-        {data.profile?.full_name} · INDoS {data.profile?.indos_no} · CDC {data.profile?.cdc_no}
-      </Text>
+    <Screen>
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <View style={{ gap: 2 }}>
+          <Text variant="title" accessibilityRole="header">
+            {name ? `Hello, ${name.split(' ')[0]}` : 'Welcome aboard'}
+          </Text>
+          {current || target ? (
+            <Text muted>
+              {current ?? 'Rank not set'}
+              {target ? `  →  ${target}` : ''}
+            </Text>
+          ) : null}
+        </View>
 
-      {master && total ? (
-        <Card title="Next CoC: Master (FG)">
-          <Text style={styles.big}>
-            {fmtMonths(total.actual)} <Text style={styles.muted}>of {fmtMonths(master.requiredTotalMonths)}</Text>
-          </Text>
-          <ProgressBar value={total.actual} max={master.requiredTotalMonths} color={master.eligible ? palette.ok : palette.accent} />
-          <Text style={styles.muted}>
-            {master.eligible
-              ? 'All sea-service conditions met.'
-              : `${master.checks.filter((c) => !c.met).length} condition(s) still open. See the Sea Time tab.`}
-            {master.reductionMonths > 0 ? ` Chief Officer reduction: ${fmtMonths(master.reductionMonths)}.` : ''}
-          </Text>
-          <Text style={styles.muted}>Method: {master.method === 'CALENDAR' ? 'STCW calendar months' : 'flat 30-day months'}</Text>
+        <Card title="Sea service" right={<Text muted variant="caption">{method === 'CALENDAR' ? 'STCW calendar' : 'Flat 30-day'}</Text>}>
+          {data.service.length === 0 ? (
+            <Text muted>No contracts recorded yet.</Text>
+          ) : (
+            <View style={[styles.row, { flexWrap: 'wrap', alignItems: 'flex-start' }]}>
+              <Duration label="Total recorded" d={s.total} method={method} />
+              <Duration label="DGS verified" d={s.verified} method={method} />
+              <Duration label="Unverified" d={s.unverified} method={method} />
+            </View>
+          )}
+          {s.activeContract ? (
+            <Text>
+              On board: <Text style={{ fontWeight: '700' }}>{s.activeContract.vessel_name}</Text> since {s.activeContract.sign_on}
+            </Text>
+          ) : null}
         </Card>
-      ) : null}
 
-      <Card title={`Expiry alerts (${alerts.length})`}>
-        {alerts.length === 0 ? <Text style={styles.muted}>Nothing expires in the next 180 days.</Text> : null}
-        {alerts.map((d) => (
-          <RNView key={d.id} style={[styles.row, { paddingVertical: 6 }]}>
-            <RNView style={{ flex: 1 }}>
-              <Text>{d.title}</Text>
-              <Text style={styles.muted}>Expires {d.expiry_date}</Text>
-            </RNView>
-            {expiryBadge(d.status, d.daysLeft)}
-          </RNView>
-        ))}
-      </Card>
+        <Card title="Certificates" right={<Text muted variant="caption">{s.documentCount} in vault</Text>}>
+          {s.overdue.length === 0 && s.expiringSoon.length === 0 ? <Text muted>Nothing expired or expiring in the next 90 days.</Text> : null}
+          {s.overdue.map((d) => (
+            <View key={d.id} style={styles.row}>
+              <Text style={{ flex: 1 }}>{d.name}</Text>
+              <ExpiryBadge status={d.status} daysLeft={d.daysLeft} />
+            </View>
+          ))}
+          {s.expiringSoon.map((d) => (
+            <View key={d.id} style={styles.row}>
+              <Text style={{ flex: 1 }}>{d.name}</Text>
+              <ExpiryBadge status={d.status} daysLeft={d.daysLeft} />
+            </View>
+          ))}
+          {s.nextMedical ? (
+            <View style={styles.row}>
+              <Text muted style={{ flex: 1 }}>
+                Medical fitness expires {s.nextMedical.expiry_date}
+              </Text>
+              {s.nextMedical.status === 'OK' ? <Badge label="Valid" tone="ok" /> : null}
+            </View>
+          ) : null}
+        </Card>
 
-      {data.packs.map((p) => (
-        <Card key={p.id} title={p.title}>
-          <Text style={styles.muted}>
-            Joining {p.joining_date} · {(JSON.parse(p.document_ids) as string[]).length} documents · {p.status}
+        <Card title="Quick actions">
+          <View style={{ gap: spacing.sm }}>
+            <Button kind="secondary" label="Check eligibility" onPress={() => router.navigate('/career')} />
+            <Button kind="secondary" label="Open vault" onPress={() => router.navigate('/vault')} />
+          </View>
+          <Text muted variant="caption">
+            Scanning, adding records, renewal calendar and joining packs arrive in the next phases.
           </Text>
         </Card>
-      ))}
-    </ScrollView>
+      </ScrollView>
+    </Screen>
   );
 }

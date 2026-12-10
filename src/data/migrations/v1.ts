@@ -1,20 +1,5 @@
-/**
- * SQLite schema and migrations.
- * Migrations run in order; PRAGMA user_version records the last one applied.
- * Never edit a shipped migration. Add a new entry to MIGRATIONS instead.
- * Dates are stored as ISO 'YYYY-MM-DD' TEXT, booleans as INTEGER 0/1.
- */
-
-export const DATABASE_NAME = 'seafarer-vault.db';
-
-/** Minimal surface of expo-sqlite's SQLiteDatabase, so this file has no native import. */
-export interface Db {
-  execAsync(sql: string): Promise<void>;
-  getFirstAsync<T>(sql: string, ...params: unknown[]): Promise<T | null>;
-  withTransactionAsync(task: () => Promise<void>): Promise<void>;
-}
-
-const V1 = `
+/** Migration v1: prototype schema (demo data only). Kept so old installs upgrade in order. */
+export const V1 = `
 CREATE TABLE IF NOT EXISTS seafarer_profile (
   id               INTEGER PRIMARY KEY CHECK (id = 1),
   full_name        TEXT NOT NULL,
@@ -80,26 +65,3 @@ CREATE TABLE IF NOT EXISTS joining_packs (
   updated_at       TEXT NOT NULL DEFAULT (datetime('now'))
 );
 `;
-
-/** Index i holds the SQL that takes the database from version i to i + 1. */
-export const MIGRATIONS: string[] = [V1];
-
-export const DATABASE_VERSION = MIGRATIONS.length;
-
-/** Pass to <SQLiteProvider onInit>. Seeding is separate, see seed.ts. */
-export async function migrateDbIfNeeded(db: Db): Promise<void> {
-  await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
-  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
-  let current = row?.user_version ?? 0;
-  if (current >= DATABASE_VERSION) return;
-
-  while (current < DATABASE_VERSION) {
-    const sql = MIGRATIONS[current];
-    const next = current + 1;
-    await db.withTransactionAsync(async () => {
-      await db.execAsync(sql);
-      await db.execAsync(`PRAGMA user_version = ${next}`);
-    });
-    current = next;
-  }
-}

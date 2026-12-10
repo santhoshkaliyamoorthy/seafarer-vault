@@ -2,6 +2,16 @@
 
 Only results that were actually executed are recorded here.
 
+## Run 2026-12-10 (Phase 2, branch develop)
+| Suite | Total | Passed | Failed | Skipped |
+|---|---|---|---|---|
+| src/domain/seatime | 52 | 52 | 0 | 0 |
+| src/domain (expiry, dashboard) | 14 | 14 | 0 | 0 |
+| src/data (migrations v1 to v2, constraints, repositories, sample data, mappers) | 20 | 20 | 0 | 0 |
+| **Total** | **86** | **86** | **0** | **0** |
+
+Other checks: `tsc --noEmit` clean; Android JS bundle built. Not run: lint (network), any device or simulator run, UI tests, accessibility audit.
+
 ## Run 2026-12-10 (Phase 1, branch develop)
 Environment: Linux cloud workspace, Node 22, Jest 29 via jest-expo 58.
 

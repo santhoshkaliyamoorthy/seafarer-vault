@@ -1,13 +1,12 @@
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { SQLiteProvider, type SQLiteDatabase } from 'expo-sqlite';
+import { SQLiteProvider } from 'expo-sqlite';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
 
-import { useColorScheme } from '@/components/useColorScheme';
-import { DATABASE_NAME, migrateDbIfNeeded } from '@/src/db/schema';
-import { seedIfEmpty } from '@/src/db/seed';
+import { DATABASE_NAME, migrateDbIfNeeded } from '@/src/data/schema';
+import { darkColors, lightColors, useTheme } from '@/src/ui/theme';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -18,13 +17,7 @@ export const unstable_settings = {
   anchor: '(tabs)',
 };
 
-// Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
-
-async function initDb(db: SQLiteDatabase) {
-  await migrateDbIfNeeded(db);
-  await seedIfEmpty(db);
-}
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -36,29 +29,32 @@ export default function RootLayout() {
   }, [error]);
 
   useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
+    if (loaded) SplashScreen.hideAsync();
   }, [loaded]);
 
-  if (!loaded) {
-    return null;
-  }
+  if (!loaded) return null;
 
   return (
-    <SQLiteProvider databaseName={DATABASE_NAME} onInit={initDb}>
+    <SQLiteProvider databaseName={DATABASE_NAME} onInit={migrateDbIfNeeded}>
       <RootLayoutNav />
     </SQLiteProvider>
   );
 }
 
 function RootLayoutNav() {
-  const colorScheme = useColorScheme();
+  const { scheme } = useTheme();
+  const c = scheme === 'dark' ? darkColors : lightColors;
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const navTheme = {
+    ...base,
+    colors: { ...base.colors, primary: c.primary, background: c.background, card: c.surface, text: c.text, border: c.border },
+  };
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={navTheme}>
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
       </Stack>
     </ThemeProvider>
   );

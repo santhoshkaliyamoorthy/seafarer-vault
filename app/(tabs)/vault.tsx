@@ -1,58 +1,55 @@
 import { useMemo } from 'react';
-import { ActivityIndicator, SectionList, View as RNView } from 'react-native';
+import { SectionList, View } from 'react-native';
 
-import { Text } from '@/components/Themed';
-import type { DocumentCategory, DocumentRow } from '@/src/db/mappers';
-import { useAppData } from '@/src/db/useAppData';
-import { expiryStatus, todayIso } from '@/src/lib/expiry';
-import { expiryBadge, styles } from '@/src/ui/components';
-
-const CATEGORY_LABELS: Record<DocumentCategory, string> = {
-  COC: 'Certificates of Competency',
-  CDC: 'CDC',
-  PASSPORT: 'Passport',
-  VISA: 'Visas',
-  MEDICAL: 'Medical',
-  DCE: 'Dangerous Cargo Endorsements',
-  STCW_COURSE: 'STCW courses',
-  OTHER: 'Other',
-};
+import type { SeafarerDocumentRow } from '@/src/data/types';
+import { useAppData } from '@/src/data/useAppData';
+import { expiryStatus, todayIso } from '@/src/domain/expiry';
+import { DOCUMENT_CATEGORIES } from '@/src/domain/vault/categories';
+import { EmptyState, ExpiryBadge, Screen, Skeleton, styles, Text } from '@/src/ui/components';
+import { spacing, useTheme } from '@/src/ui/theme';
 
 export default function VaultScreen() {
   const { data, loading } = useAppData();
+  const { colors } = useTheme();
   const asOf = todayIso();
 
   const sections = useMemo(() => {
-    const groups = new Map<DocumentCategory, DocumentRow[]>();
-    for (const d of data.documents) groups.set(d.category, [...(groups.get(d.category) ?? []), d]);
-    return (Object.keys(CATEGORY_LABELS) as DocumentCategory[])
-      .filter((c) => groups.has(c))
-      .map((c) => ({ title: CATEGORY_LABELS[c], data: groups.get(c)! }));
+    const byCat = new Map<string, SeafarerDocumentRow[]>();
+    for (const d of data.documents) byCat.set(d.category_code, [...(byCat.get(d.category_code) ?? []), d]);
+    return DOCUMENT_CATEGORIES.filter((c) => byCat.has(c.code)).map((c) => ({ title: c.label, data: byCat.get(c.code)! }));
   }, [data.documents]);
 
-  if (loading) return <ActivityIndicator style={{ marginTop: 40 }} />;
+  if (loading) return <Skeleton />;
 
   return (
-    <SectionList
-      sections={sections}
-      keyExtractor={(d) => d.id}
-      contentContainerStyle={{ padding: 16 }}
-      renderSectionHeader={({ section }) => <Text style={{ fontWeight: '700', marginTop: 16, marginBottom: 4 }}>{section.title}</Text>}
-      renderItem={({ item }) => {
-        const e = expiryStatus(item.expiry_date, asOf);
-        return (
-          <RNView style={[styles.row, { paddingVertical: 8 }]}>
-            <RNView style={{ flex: 1 }}>
-              <Text>{item.title}</Text>
-              <Text style={styles.muted}>
-                {[item.number, item.issuing_authority, item.issue_date && `issued ${item.issue_date}`].filter(Boolean).join(' · ')}
-              </Text>
-            </RNView>
-            {expiryBadge(e.status, e.daysLeft)}
-          </RNView>
-        );
-      }}
-      ListFooterComponent={<Text style={[styles.muted, { marginTop: 16 }]}>Scanning and PDF attachments come in a later step.</Text>}
-    />
+    <Screen>
+      <SectionList
+        sections={sections}
+        keyExtractor={(d) => d.id}
+        contentContainerStyle={{ padding: spacing.lg, flexGrow: 1 }}
+        ListEmptyComponent={<EmptyState title="Your vault is empty" body="Adding, scanning and encrypting documents comes in the next update (Phase 3)." />}
+        renderSectionHeader={({ section }) => (
+          <Text style={{ fontWeight: '700', marginTop: spacing.lg, marginBottom: spacing.xs }} accessibilityRole="header">
+            {section.title}
+          </Text>
+        )}
+        renderItem={({ item }) => {
+          const e = expiryStatus(item.validity_kind === 'EXPIRES' ? item.expiry_date : null, asOf);
+          return (
+            <View style={[styles.row, { paddingVertical: spacing.sm, borderBottomWidth: 0.5, borderBottomColor: colors.border }]}>
+              <View style={{ flex: 1 }}>
+                <Text>{item.name}</Text>
+                <Text muted variant="caption">
+                  {[item.issuing_authority, item.issue_date && `Issued ${item.issue_date}`, item.validity_kind === 'LIFETIME' ? 'Valid for life' : null]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </Text>
+              </View>
+              <ExpiryBadge status={e.status} daysLeft={e.daysLeft} />
+            </View>
+          );
+        }}
+      />
+    </Screen>
   );
 }

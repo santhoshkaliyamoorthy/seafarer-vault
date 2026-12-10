@@ -1,6 +1,17 @@
 # Changelog
 
 ## [Unreleased], develop branch
+### Phase 2 (10 Dec 2026)
+- Schema v2: 23 normalised tables with foreign keys, CHECK constraints and indexes; 27 system document categories; v1 to v2 upgrade path.
+- Repositories for profile, settings, documents and sea service (vessel de-duplication by IMO number, duplicate-contract guard, transactional writes).
+- Ongoing contracts (no sign-off) are counted up to today.
+- Design tokens (navy, ocean, teal, amber, red) for light and dark modes; 48 pt touch targets; font scaling capped at 2x; screen-reader labels.
+- 5 tabs (Home, Vault, Sea-Time, Career, Settings) and skippable 4-step onboarding with no account.
+- Career tab shows "Verification required" for pathways whose rules are not verified.
+- Settings: month-counting method, edit profile, delete all data (with confirmation); synthetic sample data in development builds only.
+- App identifiers set to com.claxeaiq.seafarervault (availability still to be checked in the stores).
+- Code moved: src/engine to src/domain/seatime, src/db to src/data.
+
 ### Phase 1 (10 Dec 2026)
 - Audited the prototype (see PROJECT_STATUS.md).
 - Added the architecture, plan, schema, security, privacy, rules, cost, test, deployment and release documents.
