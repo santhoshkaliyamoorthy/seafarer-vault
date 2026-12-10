@@ -37,7 +37,12 @@ export default function SeaTimeScreen() {
 
   if (loading) return <Skeleton />;
 
-  const add = <Button label="Add sea service" onPress={() => router.push('/service/new')} />;
+  const add = (
+    <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+      <View style={{ flex: 1 }}><Button label="Add by hand" onPress={() => router.push('/service/new')} /></View>
+      <View style={{ flex: 1 }}><Button label="Scan CDC" kind="secondary" onPress={() => router.push('/service/scan')} /></View>
+    </View>
+  );
   if (data.service.length === 0) {
     return (
       <Screen>

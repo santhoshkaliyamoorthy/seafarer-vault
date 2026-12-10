@@ -45,7 +45,13 @@
         }
       ],
       "expo-secure-store",
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "react-native-document-scanner-plugin",
+        {
+          "cameraPermission": "SeafarerVault uses the camera to photograph your certificates and CDC pages. Photos are encrypted and stay on this phone."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

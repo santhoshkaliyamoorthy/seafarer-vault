@@ -6,7 +6,10 @@
 - **Prototype data:** the v1 schema and its demo data are replaced in Phase 2. Prototype databases on test phones are reset.
 - **Lint:** `expo lint` could not install its config here (network restriction). Run it on the Mac mini.
 - **Notifications** are best-effort. iOS and Android may delay or drop scheduled local notifications, and the app must not promise delivery.
-- **OCR** accuracy depends on image quality. Handwritten CDC stamps may not be readable, and unreadable fields are left blank, never guessed.
+- **OCR** accuracy depends on image quality. Handwritten CDC stamps may not be readable, and unreadable fields are left blank, never guessed. ML Kit does not expose per-word confidence through the wrapper, so confidence is based on how a value was found (labelled line, check digit) rather than the OCR engine's score.
+- **Scanning needs a development build.** The scanner and ML Kit are native modules and are not in Expo Go; there the scan screen says so and offers manual entry. Neither has been run on a device yet.
+- **OCR is Latin script only** (English CDCs). Dates are read day-first (Indian format); US month-first dates are not supported.
+- **Rollback of a failed scan save** removes the contract, evidence document and files, but a newly created vessel record may remain (harmless; reused next time).
 - **Dates are typed** (YYYY-MM-DD) in v1 forms; a native date picker is planned.
 - **Per-document deletion** removes the encrypted file. Flash storage cannot guarantee physical erasure, but the content is unreadable without the key. "Delete all data" also destroys the key (crypto-shredding).
 - **Device keys don't move to a new phone** (`ThisDeviceOnly`). Moving phones needs an encrypted backup (Phase 9).

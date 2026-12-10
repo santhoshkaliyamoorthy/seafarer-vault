@@ -1,11 +1,12 @@
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { ScrollView } from 'react-native';
 
 import { isRealDate } from '@/src/data/repositories/documentsRepo';
 import { listCdcs, validateService, type SeaServiceInput, type VesselInput } from '@/src/data/repositories/seaServiceRepo';
 import type { Department } from '@/src/data/types';
 import { ADMINISTRATIONS, DEPARTMENTS, RANKS, type Option } from '@/src/domain/profile/options';
+import type { ReviewField } from '@/src/domain/ocr/toServiceDraft';
 import type { Rank } from '@/src/domain/seatime/rules.config';
 import type { VesselType } from '@/src/domain/seatime/seaTimeEngine';
 
@@ -63,7 +64,20 @@ export function emptyService(department: string | null, administration: string |
 const num = (t: string) => (t.trim() === '' ? null : Number(t.replace(/[, ]/g, '')));
 const str = (t: string) => (t.trim() === '' ? null : t.trim());
 
-export function ServiceForm({ initial, submitLabel, onSubmit }: { initial: ServiceFormValue; submitLabel: string; onSubmit: (v: ServiceFormValue) => Promise<void> }) {
+export function ServiceForm({
+  initial,
+  submitLabel,
+  onSubmit,
+  notes = {},
+  header,
+}: {
+  initial: ServiceFormValue;
+  submitLabel: string;
+  onSubmit: (v: ServiceFormValue) => Promise<void>;
+  /** Per-field review notes, e.g. what a scan read and with what confidence. */
+  notes?: Partial<Record<ReviewField, string>>;
+  header?: ReactNode;
+}) {
   const db = useSQLiteContext();
   const { colors } = useTheme();
   const [v, setV] = useState(initial.vessel);
@@ -98,21 +112,23 @@ export function ServiceForm({ initial, submitLabel, onSubmit }: { initial: Servi
 
   return (
     <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }} keyboardShouldPersistTaps="handled">
+      {header}
       <Text variant="title" accessibilityRole="header">Vessel</Text>
-      <Field label="Vessel name" value={v.name} onChangeText={(t) => sv('name', t)} autoCapitalize="characters" />
-      <Field label="IMO number" value={v.imo_number ?? ''} onChangeText={(t) => sv('imo_number', str(t))} keyboardType="number-pad" maxLength={7} hint="7 digits. Contracts on the same IMO share one vessel record." />
+      <Field label="Vessel name" value={v.name} onChangeText={(t) => sv('name', t)} autoCapitalize="characters" hint={notes.name} />
+      <Field label="IMO number" value={v.imo_number ?? ''} onChangeText={(t) => sv('imo_number', str(t))} keyboardType="number-pad" maxLength={7} hint={notes.imo_number ?? '7 digits. Contracts on the same IMO share one vessel record.'} />
       <Field label="Flag" value={v.flag ?? ''} onChangeText={(t) => sv('flag', str(t))} />
       <Choices label="Vessel type" options={VESSEL_TYPES} value={v.vessel_type} onChange={(x) => sv('vessel_type', x)} />
-      <Field label="Gross tonnage (GT)" value={v.gross_tonnage?.toString() ?? ''} onChangeText={(t) => sv('gross_tonnage', num(t))} keyboardType="number-pad" />
+      <Field label="Gross tonnage (GT)" value={v.gross_tonnage?.toString() ?? ''} onChangeText={(t) => sv('gross_tonnage', num(t))} keyboardType="number-pad" hint={notes.gross_tonnage} />
       <Field label="Deadweight (DWT)" value={v.deadweight?.toString() ?? ''} onChangeText={(t) => sv('deadweight', num(t))} keyboardType="number-pad" />
-      <Field label="Main engine power (kW)" value={v.engine_power_kw?.toString() ?? ''} onChangeText={(t) => sv('engine_power_kw', num(t))} keyboardType="number-pad" />
+      <Field label="Main engine power (kW)" value={v.engine_power_kw?.toString() ?? ''} onChangeText={(t) => sv('engine_power_kw', num(t))} keyboardType="number-pad" hint={notes.engine_power_kw} />
       <Choices label="Propulsion" options={PROPULSION} value={v.propulsion_type} onChange={(x) => sv('propulsion_type', x)} />
 
       <Text variant="title" accessibilityRole="header">Service</Text>
       <Choices label="Department" options={DEPARTMENTS} value={s.department} onChange={(x) => setS((o) => ({ ...o, department: x, rank: '' as Rank }))} />
       <Choices label="Rank served" options={ranks} value={s.rank} onChange={(x) => ss('rank', x as Rank)} />
-      <Field label="Sign-on date" value={s.sign_on} onChangeText={(t) => ss('sign_on', t.trim())} placeholder="YYYY-MM-DD" keyboardType="numbers-and-punctuation" />
-      <Field label="Sign-off date" value={s.sign_off ?? ''} onChangeText={(t) => ss('sign_off', str(t))} placeholder="Leave blank if still on board" keyboardType="numbers-and-punctuation" />
+      {notes.rank ? <Text muted variant="caption">{notes.rank}</Text> : null}
+      <Field label="Sign-on date" value={s.sign_on} onChangeText={(t) => ss('sign_on', t.trim())} placeholder="YYYY-MM-DD" keyboardType="numbers-and-punctuation" hint={notes.sign_on} />
+      <Field label="Sign-off date" value={s.sign_off ?? ''} onChangeText={(t) => ss('sign_off', str(t))} placeholder="Leave blank if still on board" keyboardType="numbers-and-punctuation" hint={notes.sign_off} />
       {!s.sign_off ? (
         <Field label="Expected sign-off" value={s.expected_sign_off ?? ''} onChangeText={(t) => ss('expected_sign_off', str(t))} placeholder="YYYY-MM-DD (optional)" keyboardType="numbers-and-punctuation" hint="Used to estimate when you become eligible." />
       ) : null}

@@ -18,8 +18,8 @@ Draft for review under India's DPDP Act 2023 and Rules 2025, the GDPR (for EU us
 | SDK | Data it may collect | Licence | Notes |
 |---|---|---|---|
 | Expo modules (sqlite, secure-store, crypto, notifications, file-system, print, sharing, local-authentication, screen-capture, image-manipulator, document-picker, image-picker) | None sent off the device | MIT | |
-| `@react-native-ml-kit/text-recognition` (Google ML Kit, on-device) | ML Kit may send diagnostic/usage data to Google; **check before declaring** | MIT wrapper; ML Kit terms | Phase 5: confirm and record in the Data safety form |
-| Document scanner plugin (VisionKit / ML Kit Document Scanner) | Same as above for Android | MIT (to confirm) | Android scanner uses Google Play services |
+| `@react-native-ml-kit/text-recognition` 2.0.0 (Google ML Kit, on-device) | Images and recognised text stay on the device. Per Google's [ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure) (checked 10 Dec 2026), ML Kit sends Google diagnostics over HTTPS: device model, OS, package name and app version, a per-installation ID, latency, image format/size, error codes. Not shared with third parties. | MIT wrapper; ML Kit terms | Declare as app info and performance / diagnostics in the Play Data safety form and the App Store privacy label. Owner to confirm. |
+| `react-native-document-scanner-plugin` 2.0.4 (VisionKit on iOS, ML Kit Document Scanner on Android) | Images stay on the device; Android scanner runs in Google Play services with the same ML Kit diagnostics | MIT (checked on npm) | Scanned images are deleted from the app cache after review |
 | `react-native-purchases` (RevenueCat) | App user ID, purchases, device/OS info | MIT | Processor; a DPA is needed |
 | pdf-lib | None | MIT | |
 

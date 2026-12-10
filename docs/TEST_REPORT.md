@@ -2,6 +2,16 @@
 
 Only results that were actually executed are recorded here.
 
+## Run 2026-12-10 (Phase 5, branch develop)
+| Suite | Total | Passed | Failed | Skipped |
+|---|---|---|---|---|
+| src/domain (engine, analysis, conventions, expiry, dashboard, **OCR field extractor**) | 102 | 102 | 0 | 0 |
+| src/data (migrations, constraints, repositories) | 22 | 22 | 0 | 0 |
+| src/services (vault, encryption, base64, **scan flow, draft mapping, save with evidence and rollback**) | 37 | 37 | 0 | 0 |
+| **Total** | **161** | **161** | **0** | **0** |
+
+`tsc --noEmit` clean; Android JS bundle built; `expo config` resolves the scanner plugin. OCR and scanner were tested with fakes and synthetic text only. Not run: the native scanner and ML Kit on a real device (needs a development build), UI tests.
+
 ## Run 2026-12-10 (Phase 4, branch develop)
 | Suite | Total | Passed | Failed | Skipped |
 |---|---|---|---|---|

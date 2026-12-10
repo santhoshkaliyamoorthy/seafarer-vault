@@ -1,6 +1,13 @@
 # Changelog
 
 ## [Unreleased], develop branch
+### Phase 5 (10 Dec 2026)
+- Scan CDC pages (up to 4 per contract) with the platform document scanner, read on the phone with Google ML Kit text recognition. Nothing is uploaded.
+- Field extractor for vessel name, IMO (check digit enforced), rank, sign-on, sign-off, GT and kW. Every value carries a confidence and the line it came from. Ambiguous, impossible or two-digit-year values are left blank, never guessed. Horsepower is never converted to kW. Scanned text is treated as data only.
+- Review screen: each field shows what the scan read; the user saves only after checking ("I have checked these details. Save"). Records are stored with source OCR.
+- Scanned pages are kept as encrypted evidence, on the linked CDC or on a new "Sea-service scan" document (no expiry invented), and linked to the contract. Duplicate contracts are refused before any file is written; pages scanned before are flagged; failures roll back the contract, document and files.
+- Sea-time tab: "Add by hand" and "Scan CDC" buttons.
+
 ### Phase 4 (10 Dec 2026)
 - Contract form with every field from brief §6 (vessel, IMO, flag, type, GT, DWT, kW, propulsion, trading area, rank, department, dates, company, watchkeeping, TRB, DGS verified, CDC link, tanker cargo and operations). Blank sign-off means on board.
 - Counting conventions per administration (India DGS and STCW verified; anything else is flagged unverified). Inclusive and exclusive end dates are supported.
